@@ -16,10 +16,10 @@ export default function HomePage() {
     <>
       <StudioHero />
       <TrustBar />
+      <XpedentTeaser />
       {/* DB-driven product grid — only shown once the catalog is live */}
       {CATALOG_LIVE && <ProductTabs />}
       <BrandShowcase />
-      <XpedentTeaser />
       <FeaturedSystems />
       <TrainingSection />
       <GeneralMedSection />

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Xpedent 360°</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif; }
+  body { background: #f6f1f2; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+  canvas:active { cursor: grabbing; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5b6170; font-size: 15px; pointer-events: none; transition: opacity .5s; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; color: #5b6170; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #note { position: absolute; left: 0; right: 0; top: 14px; text-align: center; color: #8a8f9b; font-size: 11px; pointer-events: none; opacity: 0; transition: opacity .6s; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="תצוגת 360 מעלות של המוצר. גררו כדי לסובב."></canvas>
+<div id="msg" role="status">טוען תצוגת 360°…</div>
+<div id="note">הדמיה תלת־ממדית להמחשה בלבד</div>
+<div id="hint">גררו כדי לסובב · צביטה או גלגלת לזום</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const MODELS = {
+  'motosync-pro': { accent: '#d6249f', bg: ['#fbf7f8', '#f3ecee'], rot: 0.65 },
+  'motosync-mini': { accent: '#e0189c', bg: ['#fbf5f6', '#f1e9ea'], rot: 1.0 },
+};
+const slug = new URLSearchParams(location.search).get('p');
+const M = MODELS[slug] || MODELS['motosync-pro'];
+const file = MODELS[slug] ? slug : 'motosync-pro';
+document.body.style.background = `radial-gradient(120% 90% at 50% 35%, ${M.bg[0]}, ${M.bg[1]})`;
+const msg = document.getElementById('msg');
+
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { msg.textContent = 'הדפדפן אינו תומך בתצוגת תלת־ממד.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(26, 1, 0.05, 60);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = 0.95;
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-2.5, 4.5, 3.5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 14 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(new THREE.Color(M.accent), 1.6); rim.position.set(3, 1.2, -2.5); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.2 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+function radial(col) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); const k = new THREE.Color(col);
+  const rgb = `${(k.r * 255) | 0},${(k.g * 255) | 0},${(k.b * 255) | 0}`;
+  gr.addColorStop(0, `rgba(${rgb},.5)`); gr.addColorStop(0.5, `rgba(${rgb},.16)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: radial(M.accent), transparent: true, depthWrite: false }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.0035, 8, 160), new THREE.MeshBasicMaterial({ color: M.accent, transparent: true, opacity: 0.5 }));
+ring.rotation.x = Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
+
+const controls = new OrbitControls(cam, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.07; controls.enablePan = false;
+controls.minPolarAngle = 0.5; controls.maxPolarAngle = Math.PI / 2 - 0.06;
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 1.6;
+controls.addEventListener('start', () => { controls.autoRotate = false; document.getElementById('hint').style.opacity = 0; });
+
+let H = 1, R = 0.6;
+function fit() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  const tan = Math.tan(cam.fov * Math.PI / 360);
+  // leave room for the floor ring and the caption lines
+  const dist = Math.max((H * 1.45) / (2 * tan), (2 * R * 1.28) / (2 * tan * cam.aspect));
+  controls.minDistance = dist * 0.55; controls.maxDistance = dist * 1.5;
+  if (!fit.done) { cam.position.set(Math.sin(M.rot) * dist, H * 0.5 + dist * 0.22, Math.cos(M.rot) * dist); fit.done = true; }
+}
+new GLTFLoader().load(`./${file}.glb`, (g) => {
+  const o = g.scene; const b = new THREE.Box3().setFromObject(o);
+  const sz = b.getSize(new THREE.Vector3()); const ce = b.getCenter(new THREE.Vector3());
+  const s = 1.7 / Math.max(sz.x, sz.y, sz.z);
+  o.position.set(-ce.x, -b.min.y, -ce.z); const holder = new THREE.Group(); holder.add(o); holder.scale.setScalar(s);
+  H = sz.y * s; R = 0.5 * Math.hypot(sz.x, sz.z) * s;
+  ring.scale.setScalar(R * 0.95 / 1.18); pool.scale.setScalar(R * 1.05);
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.material.envMapIntensity = 1.15; if (m.material.map) m.material.map.anisotropy = 8; } });
+  scene.add(holder); controls.target.set(0, H * 0.5, 0); fit.done = false; fit(); controls.update();
+  msg.style.opacity = 0; document.getElementById('hint').style.opacity = 1; document.getElementById('note').style.opacity = 1;
+  document.title = 'ready ' + document.title;
+}, undefined, () => { msg.textContent = 'לא הצלחנו לטעון את התצוגה.'; });
+
+addEventListener('resize', fit); fit();
+// Esc inside the viewer closes the dialog that hosts it
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && parent !== window) parent.postMessage('xpedent-360-close', location.origin); });
+renderer.setAnimationLoop((t) => { ring.rotation.z = t * 0.00025; controls.update(); renderer.render(scene, cam); });
+</script>
+</body>
+</html>
