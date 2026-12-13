@@ -151,7 +151,8 @@ export default function StudioHero() {
       ))}
 
       <div className="absolute bottom-7 inset-x-0 z-10" role="tablist" aria-label="יצרנים">
-        <div className="mx-auto max-w-[1280px] px-5 flex gap-2 flex-wrap">
+        {/* desktop: bottom-left, clear of the video's own captions (bottom right) */}
+        <div className="mx-auto max-w-[1280px] px-5 flex gap-2 flex-wrap min-[861px]:max-w-none min-[861px]:px-[clamp(20px,3vw,56px)] min-[861px]:justify-end">
           {SLIDES.map((sl, k) => (
             <button
               key={sl.key}
