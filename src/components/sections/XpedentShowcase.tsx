@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
+import { XpedentLoop, Xpedent360 } from './XpedentMotion';
 
 /**
  * Xpedent product showcase — an ads-style presentation, not catalogue rows.
- * Images in public/xpedent/ are text-free studio stills (product sits in the right
- * half of a 16:9 frame); every word is live text. No prices, no specs, no cart:
+ * public/xpedent/<slug>.mp4 are silent, text-free loops (product sits in the right half
+ * of a 16:9 frame) with <slug>.webp as the matching poster; every word is live text. No prices, no specs, no cart:
  * copy is limited to the model name, its category and a short headline.
  */
 export type XpedentProduct = {
@@ -14,17 +15,19 @@ export type XpedentProduct = {
   cat: string;
   head: [string, string];
   accent: string;
-  /** page colour the still fades into (matches the image's left edge) */
+  /** page colour the clip fades into (matches its left edge) */
   bg: string;
+  /** has an on-demand 3D viewer in public/xpedent/360 */
+  spin?: boolean;
 };
 
 export const XPEDENT_PRODUCTS: XpedentProduct[] = [
-  { slug: 'motosync-pro', name: 'MotoSync Pro', cat: 'אנדומוטור Brushless + אפקס לוקייטור', head: ['מנוע ואפקס.', 'במכשיר אחד.'], accent: '#c81e92', bg: '#fbf7f8' },
-  { slug: 'motosync-mini', name: 'MotoSync MiNi', cat: 'אנדומוטור Brushless + אפקס לוקייטור', head: ['קטן.', 'שניים באחד.'], accent: '#c81e92', bg: '#fbf5f6' },
-  { slug: 'shel-p8', name: 'SHEL-P8', cat: 'סקיילר אולטרסוני', head: ['סקיילר.', 'עם מיכל מים מובנה.'], accent: '#0c7f9c', bg: '#ebecf2' },
-  { slug: 'shel-y', name: 'SHEL-Y', cat: 'סקיילר אולטרסוני', head: ['סקיילר אולטרסוני.', 'חדש במרפאה.'], accent: '#2f49d8', bg: '#d6dae9' },
-  { slug: 'cb-d', name: 'CB-D', nameSub: 'Blast DualCare', cat: 'סנדבלסטר אלומינה', head: ['סנדבלסטר אלומינה.', 'קומפקטי.'], accent: '#565c68', bg: '#e2dadb' },
-  { slug: 'airfly', name: 'AIR-FLY', nameSub: 'PX-1 · PX-2 · PX-3', cat: 'אבקת פרופי', head: ['שלוש אבקות.', 'מותג אחד.'], accent: '#c93a80', bg: '#ece8ee' },
+  { slug: 'motosync-pro', name: 'MotoSync Pro', cat: 'אנדומוטור Brushless + אפקס לוקייטור', head: ['מנוע ואפקס.', 'במכשיר אחד.'], accent: '#c81e92', bg: '#f7f0f0', spin: true },
+  { slug: 'motosync-mini', name: 'MotoSync MiNi', cat: 'אנדומוטור Brushless + אפקס לוקייטור', head: ['קטן.', 'שניים באחד.'], accent: '#c81e92', bg: '#f0e8e9', spin: true },
+  { slug: 'shel-p8', name: 'SHEL-P8', cat: 'סקיילר אולטרסוני', head: ['סקיילר.', 'עם מיכל מים מובנה.'], accent: '#0c7f9c', bg: '#ececf6' },
+  { slug: 'shel-y', name: 'SHEL-Y', cat: 'סקיילר אולטרסוני', head: ['סקיילר אולטרסוני.', 'חדש במרפאה.'], accent: '#2f49d8', bg: '#e3e5f3' },
+  { slug: 'cb-d', name: 'CB-D', nameSub: 'Blast DualCare', cat: 'סנדבלסטר אלומינה', head: ['סנדבלסטר אלומינה.', 'קומפקטי.'], accent: '#565c68', bg: '#e4dddd' },
+  { slug: 'airfly', name: 'AIR-FLY', nameSub: 'PX-1 · PX-2 · PX-3', cat: 'אבקת פרופי', head: ['שלוש אבקות.', 'מותג אחד.'], accent: '#c93a80', bg: '#efeef3' },
 ];
 
 const wa = (name: string) =>
@@ -83,6 +86,7 @@ function Copy({ p }: { p: XpedentProduct }) {
           <MessageCircle size={16} aria-hidden="true" />
           לפרטים והזמנות
         </a>
+        {p.spin && <Xpedent360 slug={p.slug} name={p.name} accent={p.accent} />}
         <Link href="/contact" className="text-sm font-semibold underline underline-offset-4" style={{ color: '#1a2b4a' }}>
           צרו קשר
         </Link>
@@ -104,11 +108,10 @@ export default function XpedentShowcase() {
         >
           {/* Desktop: wide panel — still anchored right and melted into the panel colour, copy on the left */}
           <div className="hidden md:block relative" style={{ aspectRatio: '2.15 / 1' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/xpedent/${p.slug}.webp`}
+            <XpedentLoop
+              slug={p.slug}
               alt={`${p.name} של Xpedent — ${p.cat}`}
-              loading={i === 0 ? 'eager' : 'lazy'}
+              eager={i === 0}
               className="absolute inset-y-0 right-0 h-full w-auto max-w-none"
               style={{
                 aspectRatio: '16 / 9',
@@ -125,11 +128,10 @@ export default function XpedentShowcase() {
           {/* Mobile: product crop on top, copy below on the same colour */}
           <div className="md:hidden">
             <div className="relative" style={{ aspectRatio: '4 / 3' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/xpedent/${p.slug}.webp`}
+              <XpedentLoop
+                slug={p.slug}
                 alt={`${p.name} של Xpedent — ${p.cat}`}
-                loading={i === 0 ? 'eager' : 'lazy'}
+                eager={i === 0}
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: '100% 50%' }}
               />
