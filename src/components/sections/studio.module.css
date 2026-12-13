@@ -9,7 +9,9 @@
 .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
 .slide.on { opacity: 1; pointer-events: auto; }
 .slide img { object-fit: cover; object-position: 0% 25%; }
-.slide.video::before { background: linear-gradient(to left, rgba(5, 8, 15, 0.92) 0%, rgba(5, 8, 15, 0.75) 38%, rgba(5, 8, 15, 0.1) 60%), linear-gradient(to top, #05080f, rgba(5, 8, 15, 0) 10%); }
+/* video slide: the footage carries its own captions (bottom right) and end card (centre), so the copy is a
+   compact block in the top-right corner and only that corner is darkened */
+.slide.video::before { background: radial-gradient(ellipse 50% 74% at 100% 0%, rgba(5, 8, 15, 0.93) 0%, rgba(5, 8, 15, 0.8) 42%, rgba(5, 8, 15, 0) 100%), linear-gradient(to top, #05080f, rgba(5, 8, 15, 0) 10%); }
 .slide::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
@@ -26,6 +28,14 @@
 .copy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
 .copy > div > * { max-width: min(540px, 33vw); }
 .title { font-weight: 900; font-size: clamp(28px, 3.6vw, 60px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6); }
+
+@media (min-width: 861px) {
+  .slide.video .copy { justify-content: flex-start; padding-top: clamp(24px, 4.2vw, 64px); }
+  .slide.video .copy > div { max-width: none; padding-inline: clamp(20px, 3vw, 56px); gap: 14px; }
+  .slide.video .copy > div > * { max-width: min(420px, 29vw); }
+  .slide.video .title { font-size: clamp(22px, 2.6vw, 44px); }
+  .slide.video .copy p { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.55; }
+}
 
 @media (max-width: 860px) {
   .slide { position: relative; display: none; opacity: 1; }
