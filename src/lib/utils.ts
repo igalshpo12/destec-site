@@ -101,6 +101,45 @@ export const NAV_CATEGORIES = [
   },
 ];
 
+/**
+ * Equipment groups (ציוד דנטלי / ציוד רפואי) — a second, coarser way into the catalog.
+ * Built only from DB categories that already exist in NAV_CATEGORIES above, and only from
+ * the ones whose name says which side they belong to. Everything else (surgery, motors,
+ * sterilization, kits, compressors, imaging…) serves both kinds of clinic or is not
+ * explicit, so it appears under "כל המוצרים" only — nothing is guessed into a group.
+ * Kept out of NAV_CATEGORIES on purpose: scripts/gen-nav-categories.mjs rewrites that block.
+ */
+const DENTAL_NAV_SLUGS = ['drills', 'polishing', 'connectors']; // whole nav groups that are dental instruments
+const DENTAL_DB_CATEGORIES = [
+  'ידיתנים 1:1', 'טורבינות Jinme', 'טורבינות MK-DENT', 'זוויתנים 1:1',
+  'זוויתנים 1:5 (מגבירי מהירות)', 'זוויתנים 20:1 (השתלות)', 'זוויתני השתלות',
+  'יחידות טיפול דנטליות',
+];
+const MEDICAL_DB_CATEGORIES = ['מכשירי רפואה כללית'];
+
+const pickDbCategories = (keep: (slug: string, dbCategory: string) => boolean) =>
+  NAV_CATEGORIES.flatMap((g) => g.dbCategories.filter((c) => keep(g.slug, c)));
+
+export const CATALOG_GROUPS = [
+  {
+    slug: 'dental',
+    label: 'ציוד דנטלי',
+    href: '/catalog/dental',
+    dbCategories: pickDbCategories((slug, c) => DENTAL_NAV_SLUGS.includes(slug) || DENTAL_DB_CATEGORIES.includes(c)),
+  },
+  {
+    slug: 'medical',
+    label: 'ציוד רפואי',
+    href: '/catalog/medical',
+    dbCategories: pickDbCategories((_slug, c) => MEDICAL_DB_CATEGORIES.includes(c)),
+  },
+];
+
+/** A `?category=` slug → the DB categories it covers: an equipment group first, then a nav category. */
+export function findCatalogCategory(slug: string): { slug: string; label: string; dbCategories: string[] } | undefined {
+  return CATALOG_GROUPS.find((g) => g.slug === slug) ?? NAV_CATEGORIES.find((c) => c.slug === slug);
+}
+
 // Set to true to show catalog items publicly
 export const CATALOG_LIVE = true;
 

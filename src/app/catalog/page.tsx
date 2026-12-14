@@ -5,7 +5,7 @@ import { supabase, EquipmentWithPrice, inferCategory } from '@/lib/supabase';
 import ProductCard from '@/components/ui/ProductCard';
 import FilterSidebar from '@/components/ui/FilterSidebar';
 import { Search, Loader2, SlidersHorizontal, Package, MessageCircle } from 'lucide-react';
-import { NAV_CATEGORIES, HIDDEN_CATEGORIES, CATALOG_LIVE } from '@/lib/utils';
+import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'קטלוג מוצרים',
@@ -57,8 +57,8 @@ async function fetchCatalogProducts(params: {
   }
 
   if (category) {
-    // Translate nav slug to the array of DB categories it covers
-    const navEntry = NAV_CATEGORIES.find((c) => c.slug === category);
+    // Translate an equipment-group or nav slug to the array of DB categories it covers
+    const navEntry = findCatalogCategory(category);
     if (navEntry) {
       query = query.in('category', navEntry.dbCategories);
     } else {
@@ -104,7 +104,7 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
 }) {
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const catLabel = category
-    ? (NAV_CATEGORIES.find((c) => c.slug === category)?.label || category)
+    ? (findCatalogCategory(category)?.label || category)
     : '';
 
   return (

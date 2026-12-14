@@ -1,8 +1,15 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, MessageCircle, Wrench, Menu, X, UserRound } from 'lucide-react';
-import { NAV_CATEGORIES } from '@/lib/utils';
+import { Search, Wrench, Menu, X, UserRound } from 'lucide-react';
+import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
+import { NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
+
+// Leading nav entries: the whole catalog, then the two equipment groups.
+const CATALOG_ENTRY_LINKS = [
+  { href: '/catalog', label: 'כל המוצרים' },
+  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label })),
+];
 import CartButton from '@/components/cart/CartButton';
 
 export default function Header() {
@@ -112,7 +119,7 @@ export default function Header() {
               el.style.background = '';
             }}
           >
-            <MessageCircle className="w-5 h-5" />
+            <WhatsAppIcon size={20} className="w-5 h-5" />
           </a>
 
           {/* Instagram */}
@@ -182,6 +189,25 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <ul className="flex items-center justify-center flex-wrap">
+            {CATALOG_ENTRY_LINKS.map((l, i) => (
+              <li
+                key={l.href}
+                className={i === CATALOG_ENTRY_LINKS.length - 1 ? 'ml-2 pl-2' : ''}
+                style={i === CATALOG_ENTRY_LINKS.length - 1 ? { borderLeft: '1px solid #e8ecf0' } : undefined}
+              >
+                <Link
+                  href={l.href}
+                  className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
+                  style={{ color: '#1a2b4a', fontWeight: 700 }}
+                >
+                  {l.label}
+                  <span
+                    className="absolute bottom-0 right-0 left-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                    style={{ background: '#1e90ff' }}
+                  />
+                </Link>
+              </li>
+            ))}
             {NAV_CATEGORIES.map((cat) => (
               <li key={cat.slug}>
                 <Link
@@ -250,6 +276,18 @@ export default function Header() {
             </form>
           </div>
           <ul className="py-1">
+            {CATALOG_ENTRY_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="block px-4 py-3 text-sm font-bold transition-colors"
+                  style={{ color: '#1a2b4a', borderBottom: '1px solid #f4f6f8' }}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
             {NAV_CATEGORIES.map((cat) => (
               <li key={cat.slug}>
                 <Link

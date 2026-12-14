@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Search } from 'lucide-react';
 import s from './studio.module.css';
 
 type Slide = {
@@ -17,6 +17,8 @@ type Slide = {
   title: [string, string];
   lede: string;
   primary: { href: string; label: string };
+  /** optional second button, shown right beside the primary one */
+  search?: { href: string; label: string };
   secondary: { href: string; label: string };
   waText: string;
   shrink?: boolean;
@@ -32,7 +34,8 @@ const SLIDES: Slide[] = [
     kicker: 'שירות ומעבדה · ישראל',
     title: ['תיקון במעבדה שלנו', 'בבת ים.'],
     lede: 'טכנאים מוסמכים, הצעת מחיר לפני כל תיקון ודוח בדיקה לכל ידית. איסוף מהמרפאה והחזרה תוך ימים.',
-    primary: { href: '/repairs', label: 'פתיחת קריאת שירות' },
+    primary: { href: '/repairs#form', label: 'פתיחת קריאת שירות' },
+    search: { href: '/catalog', label: 'חיפוש ציוד' },
     secondary: { href: '/catalog?manufacturer=JINME', label: 'לכל מוצרי Jinme' },
     waText: 'שלום, אשמח לתאם איסוף ציוד לתיקון',
   },
@@ -125,13 +128,22 @@ export default function StudioHero() {
                 <h2 className={s.title}>{sl.title[0]}<br />{sl.title[1]}</h2>
               )}
               <p className="text-[17px] md:text-lg leading-relaxed text-[#c3cce0]">{sl.lede}</p>
-              <div className="flex flex-wrap items-center gap-3 max-[860px]:flex-col max-[860px]:items-stretch max-[860px]:w-full">
+              <div className={`${s.ctas} flex flex-wrap items-center gap-3 max-[860px]:flex-col max-[860px]:items-stretch max-[860px]:w-full`}>
                 <Link
                   href={sl.primary.href}
                   className="inline-flex items-center justify-center px-6 py-3.5 rounded bg-des-blue text-white font-medium hover:bg-[#1273d6] transition-colors"
                 >
                   {sl.primary.label}
                 </Link>
+                {sl.search && (
+                  <Link
+                    href={sl.search.href}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-white text-[#0a1626] font-medium hover:bg-[#e6edf7] transition-colors"
+                  >
+                    <Search className="w-[18px] h-[18px]" aria-hidden />
+                    {sl.search.label}
+                  </Link>
+                )}
                 <a
                   href={`https://wa.me/972548818681?text=${encodeURIComponent(sl.waText)}`}
                   target="_blank"

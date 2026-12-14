@@ -2,12 +2,54 @@ import Link from 'next/link';
 import Image from 'next/image';
 import s from './studio.module.css';
 
-const BRANDS = [
-  { name: 'Jinme', kicker: 'Handpieces', sub: 'טורבינות, זוויתנים, מנועים', img: '/studio/jinme-15-dark.jpg', pos: '50% 40%', tall: true, href: '/catalog?manufacturer=JINME' },
-  { name: 'Nouvag', kicker: 'Surgery', sub: 'מנועים כירורגיים, שאיבה, ליפו', img: '/studio/vacuson-dark.webp', pos: '30% 50%', href: '/catalog?manufacturer=NOUVAG' },
-  { name: 'LED SpA', kicker: 'Electrosurgery', sub: 'יחידות Surtron', img: '/studio/surtron-dark.webp', pos: '30% 50%', href: '/catalog?manufacturer=SPA%20LED' },
-  { name: 'MK-dent', kicker: 'Turbines', sub: 'Prime, Classic, Eco Line', img: '/studio/turbine-dark.jpg', pos: '27% 50%', fit: true, href: '/catalog?manufacturer=MK-DENT' },
+/**
+ * Each card frames its render by the product itself, not by the photo's edges:
+ * `box` is where the product sits inside the source file (fractions of its width/height).
+ * That rectangle is fitted whole into the same padded area on every card and stood on the
+ * same baseline, so nothing is cropped, stretched, mirrored or rotated — only scaled.
+ */
+type Brand = {
+  name: string; kicker: string; sub: string; href: string;
+  img: string; w: number; h: number;
+  box: { x: number; y: number; w: number; h: number };
+  /** transparent cutout: sits straight on the card, no backdrop to fade */
+  cutout?: boolean;
+};
+
+const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
+
+const BRANDS: Brand[] = [
+  { name: 'Jinme', kicker: 'Handpieces', sub: 'טורבינות, זוויתנים, מנועים', href: '/catalog?manufacturer=JINME',
+    // jinme-15-dark.jpg with its backdrop and floor reflection removed (scripts/studio-cutout-jinme.mjs)
+    img: '/studio/jinme-15-cutout.webp', w: 303, h: 1075, box: WHOLE, cutout: true },
+  { name: 'Nouvag', kicker: 'Surgery', sub: 'מנועים כירורגיים, שאיבה, ליפו', href: '/catalog?manufacturer=NOUVAG',
+    img: '/studio/vacuson-dark.webp', w: 3200, h: 1792, box: { x: 0.185, y: 0.06, w: 0.385, h: 0.86 } },
+  { name: 'LED SpA', kicker: 'Electrosurgery', sub: 'יחידות Surtron', href: '/catalog?manufacturer=SPA%20LED',
+    img: '/studio/surtron-dark.webp', w: 3200, h: 1792, box: { x: 0.04, y: 0.285, w: 0.68, h: 0.44 } },
+  { name: 'MK-dent', kicker: 'Turbines', sub: 'Prime, Classic, Eco Line', href: '/catalog?manufacturer=MK-DENT',
+    // frame 03 of the 360° viewer set (upright, logo facing, not mirrored) without its
+    // ground-shadow disc (scripts/studio-cutout-mkdent.mjs)
+    img: '/studio/mk-dent-prime-cutout.webp', w: 153, h: 384, box: WHOLE, cutout: true },
 ];
+
+const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+
+/**
+ * Soft-edged window around the product: fully visible inside `box`, feathered to nothing
+ * outside it (never past the file's own edge). This is what keeps the render's lit backdrop
+ * from showing as a bright rectangle or glow around the product.
+ */
+function featherMask(box: Brand['box']) {
+  const fx = box.w * 0.9;
+  const fy = box.h * 0.3;
+  // long, eased tail: 30% opacity at the half-way point of the feather
+  const axis = (dir: string, start: number, size: number, f: number) => {
+    const a = Math.max(0, start - f);
+    const b = Math.min(1, start + size + f);
+    return `linear-gradient(${dir}, transparent ${pct(a)}, rgba(0,0,0,.3) ${pct((a + start) / 2)}, #000 ${pct(start)}, #000 ${pct(start + size)}, rgba(0,0,0,.3) ${pct((start + size + b) / 2)}, transparent ${pct(b)})`;
+  };
+  return `${axis('to right', box.x, box.w, fx)}, ${axis('to bottom', box.y, box.h, fy)}`;
+}
 
 
 const kicker = 'text-[12.5px] font-medium tracking-[0.2em] uppercase text-[#8e9ab3]';
@@ -25,8 +67,28 @@ export default function BrandShowcase() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
             {BRANDS.map((b) => (
-              <Link key={b.name} href={b.href} className={`${s.card} ${'fit' in b && b.fit ? s.fit : ''} ${'tall' in b && b.tall ? s.tall : ''}`} aria-label={`${b.name} – ${b.sub}`}>
-                <Image src={b.img} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw" style={{ objectPosition: b.pos }} />
+              <Link key={b.name} href={b.href} className={s.card} aria-label={`${b.name} – ${b.sub}`}>
+                <div className={s.art}>
+                  <div
+                    className={s.frame}
+                    style={{ ['--ar' as string]: String((b.box.w * b.w) / (b.box.h * b.h)) }}
+                  >
+                    <Image
+                      src={b.img}
+                      alt=""
+                      width={b.w}
+                      height={b.h}
+                      sizes="(max-width: 639px) 160vw, (max-width: 767px) 100vw, 60vw"
+                      style={{
+                        width: pct(1 / b.box.w),
+                        height: pct(1 / b.box.h),
+                        left: pct(-b.box.x / b.box.w),
+                        top: pct(-b.box.y / b.box.h),
+                        ...(b.cutout ? {} : { maskImage: featherMask(b.box), WebkitMaskImage: featherMask(b.box) }),
+                      }}
+                    />
+                  </div>
+                </div>
                 <div className={`${s.cap} flex flex-col gap-1`}>
                   <div className="text-[11.5px] font-medium tracking-[0.2em] uppercase text-[#aab6cf]">{b.kicker}</div>
                   <b className="text-[19px] font-bold">{b.name}</b>
