@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const CARDS = [
   {
@@ -11,6 +12,8 @@ const CARDS = [
     title: 'ציוד כירורגי',
     body: 'מנועי ניתוח Nouvag ו-NSK לפרוצדורות מדויקות — הספק גבוה, רעש מינימלי, אמינות קלינית.',
     tag: 'Nouvag · NSK',
+    // same product photo the "מערכות מובחרות" section uses for Nouvag surgical motors
+    photo: { src: '/products/cutouts/tcm-3000bl.webp', w: 1585, h: 348, name: 'Nouvag TCM 3000 BL' },
   },
   {
     icon: (
@@ -21,6 +24,7 @@ const CARDS = [
     title: 'אלקטרוכירורגיה',
     body: 'מכשירי SURTRON לרקמות רכות — ביפולרי ומונופולרי, בקרה דיגיטלית, בטיחות מרבית.',
     tag: 'SURTRON',
+    photo: { src: '/products/cutouts/surtron-300hp.webp', w: 589, h: 202, name: 'LED Surtron 300 HP' },
   },
   {
     icon: (
@@ -33,6 +37,8 @@ const CARDS = [
     title: 'ציוד אורטופדי',
     body: 'מקדחים ומנועים לכירורגיה אורטופדית — מומנט גבוה, שליטה מדויקת, הסמכות CE.',
     tag: 'NSK · Nouvag',
+    // no bundled photo of an orthopedic drill or motor — stays icon-only until one is supplied
+    photo: null,
   },
 ];
 
@@ -140,16 +146,33 @@ export default function GeneralMedSection() {
                 (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)';
               }}
             >
-              {/* Icon */}
-              <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{
-                  background: 'rgba(30,144,255,0.12)',
-                  color: '#1e90ff',
-                  border: '1px solid rgba(30,144,255,0.20)',
-                }}
-              >
-                {card.icon}
+              {/* Icon + (where an exact match exists) the real product */}
+              <div className="flex items-center justify-between gap-4" style={{ minHeight: 76 }}>
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{
+                    background: 'rgba(30,144,255,0.12)',
+                    color: '#1e90ff',
+                    border: '1px solid rgba(30,144,255,0.20)',
+                  }}
+                >
+                  {card.icon}
+                </div>
+                {card.photo && (
+                  <figure className="flex flex-col items-end gap-1.5 min-w-0" style={{ maxWidth: '68%' }}>
+                    <Image
+                      src={card.photo.src}
+                      alt={card.photo.name}
+                      width={card.photo.w}
+                      height={card.photo.h}
+                      sizes="(max-width: 767px) 60vw, 240px"
+                      style={{ width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: 56 }}
+                    />
+                    <figcaption dir="ltr" className="text-[11px]" style={{ color: 'rgba(255,255,255,0.45)', letterSpacing: '0.04em' }}>
+                      {card.photo.name}
+                    </figcaption>
+                  </figure>
+                )}
               </div>
 
               {/* Tag pill */}

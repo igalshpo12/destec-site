@@ -4,69 +4,31 @@ import { ShimmerText } from '@/components/ui/ShimmerText';
 
 interface Stat {
   value: string;
-  numericEnd: number | null;
-  suffix: string;
   label: string;
   sublabel: string;
 }
 
+// Fixed, verified facts only — rendered identically on the server and in the browser
+// (no count-up, so the first paint never shows "0").
 const STATS: Stat[] = [
   {
-    value: '10+',
-    numericEnd: 10,
-    suffix: '+',
-    label: 'מותגים מובילים',
+    value: '1998',
+    label: 'פעילים מאז 1998',
     sublabel: 'יבואן ומפיץ מורשה',
   },
   {
-    value: '28',
-    numericEnd: 28,
-    suffix: '',
-    label: 'שנות ניסיון',
-    sublabel: 'פועלים מאז 1998',
-  },
-  {
     value: 'ISO 9001',
-    numericEnd: null,
-    suffix: '',
     label: 'מוסמך',
     sublabel: 'ARS #260225019743',
   },
   {
     value: 'אמ״ר',
-    numericEnd: null,
-    suffix: '',
     label: 'רישיון יבואן',
     sublabel: 'משרד הבריאות',
   },
 ];
 
-function useCountUp(end: number | null, duration = 1800, active = false) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!active || end === null) return;
-    let start = 0;
-    const step = Math.ceil(end / (duration / 16));
-    const timer = setInterval(() => {
-      start = Math.min(start + step, end);
-      setCount(start);
-      if (start >= end) clearInterval(timer);
-    }, 16);
-    return () => clearInterval(timer);
-  }, [active, end, duration]);
-  return count;
-}
-
 function StatBlock({ stat, active, index }: { stat: Stat; active: boolean; index: number }) {
-  const count = useCountUp(stat.numericEnd, 1600, active);
-
-  const displayValue =
-    stat.numericEnd !== null
-      ? stat.numericEnd >= 1000
-        ? count.toLocaleString('he-IL') + stat.suffix
-        : count + stat.suffix
-      : stat.value;
-
   return (
     <div
       className="flex flex-col items-center justify-center py-8 px-4 relative"
@@ -76,7 +38,7 @@ function StatBlock({ stat, active, index }: { stat: Stat; active: boolean; index
         transition: `opacity 0.6s ease ${index * 0.12}s, transform 0.6s ease ${index * 0.12}s`,
       }}
     >
-      {/* Big number / value */}
+      {/* Big value */}
       <div
         className="font-black mb-1 tabular-nums"
         style={{
@@ -86,7 +48,7 @@ function StatBlock({ stat, active, index }: { stat: Stat; active: boolean; index
         }}
         dir="ltr"
       >
-        <span style={{ color: '#1e90ff' }}>{displayValue}</span>
+        <span style={{ color: '#1e90ff' }}>{stat.value}</span>
       </div>
 
       {/* Label with shimmer sweep */}
@@ -147,13 +109,13 @@ export default function TrustBar() {
       />
 
       <div className="max-w-6xl mx-auto px-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3">
           {STATS.map((stat, i) => (
-            <div key={stat.label} className="relative">
+            <div key={stat.label} className={`relative ${i === 0 ? 'col-span-2 lg:col-span-1' : ''}`}>
               {/* Vertical divider (except first) */}
               {i > 0 && (
                 <div
-                  className="absolute right-0 top-6 bottom-6 w-px"
+                  className={`absolute right-0 top-6 bottom-6 w-px ${i === 1 ? 'hidden lg:block' : ''}`}
                   style={{ background: 'rgba(255,255,255,0.08)' }}
                 />
               )}
