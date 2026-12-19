@@ -35,7 +35,7 @@ export default function Header() {
       }}
     >
       {/* Main header row */}
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center gap-4 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 relative flex items-center gap-1 max-[359px]:gap-0 sm:gap-4 overflow-hidden">
 
         {/* Mobile menu toggle */}
         <button
@@ -80,20 +80,21 @@ export default function Header() {
           </form>
         </div>
 
-        {/* Logo — center */}
-        <div className="flex-1 flex justify-center">
+        {/* Logo — on phones it is pinned to the exact centre of the bar; the icons split around it
+            (menu · cart · account on one side, WhatsApp · Instagram on the other). */}
+        <div className="max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 sm:flex-1 flex justify-center">
           <Link href="/" aria-label="DES - דף הבית">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/des_logo.png"
               alt="DES"
-              style={{ height: '52px', width: 'auto', objectFit: 'contain', display: 'block' }}
+              className="block h-[52px] max-[359px]:h-10 w-auto max-w-none object-contain"
             />
           </Link>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="max-sm:contents flex items-center gap-2 flex-shrink-0">
           {/* Cart */}
           <CartButton />
 
@@ -108,7 +109,7 @@ export default function Header() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp"
-            className="p-2 rounded-lg transition-all duration-150"
+            className="max-sm:ms-auto p-2 rounded-lg transition-all duration-150"
             style={{ color: '#25d366' }}
             onMouseEnter={(e) => {
               const el = e.currentTarget as HTMLElement;
