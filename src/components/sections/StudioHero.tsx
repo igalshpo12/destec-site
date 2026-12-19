@@ -66,7 +66,7 @@ const ALL_SLIDES: Slide[] = [
     title: ['Surtron 300 HP.', 'חיתוך, קרישה ובייפולר.'],
     lede: 'יחידת אלקטרוכירורגיה בהספק גבוה לכירורגיה אוראלית, פריודונטיה ורפואה כללית.',
     primary: { href: '/catalog/44fa86ba-9998-4ffd-a8b8-50a45ca7cc50', label: 'לעמוד המוצר' },
-    secondary: { href: '/catalog?category=surgery', label: 'לאלקטרוכירורגיה' },
+    secondary: { href: '/catalog?category=med-electro', label: 'לאלקטרוכירורגיה' },
     waText: 'שלום, אשמח לפרטים על LED Surtron 300 HP',
     shrink: true,
   },

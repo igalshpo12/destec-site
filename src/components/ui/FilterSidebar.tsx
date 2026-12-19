@@ -1,10 +1,13 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { NAV_CATEGORIES, CATALOG_MANUFACTURERS } from '@/lib/utils';
+import { CATALOG_MANUFACTURERS } from '@/lib/utils';
 import { SlidersHorizontal, X } from 'lucide-react';
-import { navCategoryOnlySide, manufacturerOnlySide } from '@/lib/side';
+import { type Side, navCategoriesFor, manufacturersFor } from '@/lib/side';
 
-export default function FilterSidebar() {
+/** `side` = the side whose menu and brands to list (null: the full lists). */
+export default function FilterSidebar({ side = null }: { side?: Side | null }) {
+  const categories = navCategoriesFor(side);
+  const manufacturers = side ? manufacturersFor(side) : CATALOG_MANUFACTURERS;
   const router = useRouter();
   const params = useSearchParams();
 
@@ -66,8 +69,8 @@ export default function FilterSidebar() {
               כל הקטגוריות
             </button>
           </li>
-          {NAV_CATEGORIES.map(({ slug, label }) => (
-            <li key={slug} data-side-only={navCategoryOnlySide(slug) ?? undefined}>
+          {categories.map(({ slug, label }) => (
+            <li key={slug}>
               <button
                 onClick={() => updateParam('category', slug)}
                 className={`w-full text-right text-sm px-3 py-2 rounded-lg transition-colors ${
@@ -99,8 +102,8 @@ export default function FilterSidebar() {
               כל היצרנים
             </button>
           </li>
-          {CATALOG_MANUFACTURERS.map((s) => (
-            <li key={s.value} data-side-only={manufacturerOnlySide(s.value) ?? undefined}>
+          {manufacturers.map((s) => (
+            <li key={s.value}>
               <button
                 onClick={() => updateParam('manufacturer', s.value)}
                 className={`w-full text-right text-sm px-3 py-2 rounded-lg transition-colors ${

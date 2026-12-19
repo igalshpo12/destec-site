@@ -3,19 +3,24 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Wrench, Menu, X, UserRound } from 'lucide-react';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
-import { NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
+import { NAV_CATEGORIES, MEDICAL_NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
 
 // Leading nav entries: the whole catalog, then the two equipment groups.
 // A group link (ציוד דנטלי / ציוד רפואי) is hidden on the other side; nav categories that
 // have nothing for a side are hidden there too (data-side-only + the rule in globals.css).
-const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string }[] = [
+const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string; nav?: string }[] = [
   { href: '/catalog', label: 'כל המוצרים' },
-  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: g.slug })),
+  // on the medical side "כל המוצרים" already is the medical catalogue, so both group links go
+  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: g.slug === 'dental' ? 'dental' : undefined, nav: 'dental' })),
+];
+// Both menus are rendered; globals.css shows the one for the visitor's side (data-nav).
+const MENU_CATEGORIES = [
+  ...NAV_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, nav: 'dental' })),
+  ...MEDICAL_NAV_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, nav: 'medical' })),
 ];
 import CartButton from '@/components/cart/CartButton';
 import SideSwitch from '@/components/layout/SideSwitch';
 import HomeLink from '@/components/layout/HomeLink';
-import { navCategoryOnlySide } from '@/lib/side';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -201,7 +206,7 @@ export default function Header() {
             {CATALOG_ENTRY_LINKS.map((l, i) => (
               <li
                 key={l.href}
-                data-side-only={l.only}
+                data-side-only={l.only} data-nav={l.nav}
                 className={i === CATALOG_ENTRY_LINKS.length - 1 ? 'ml-2 pl-2' : ''}
                 style={i === CATALOG_ENTRY_LINKS.length - 1 ? { borderLeft: '1px solid #e8ecf0' } : undefined}
               >
@@ -218,8 +223,8 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
+            {MENU_CATEGORIES.map((cat) => (
+              <li key={cat.slug} data-nav={cat.nav}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
@@ -291,7 +296,7 @@ export default function Header() {
           </div>
           <ul className="py-1">
             {CATALOG_ENTRY_LINKS.map((l) => (
-              <li key={l.href} data-side-only={l.only}>
+              <li key={l.href} data-side-only={l.only} data-nav={l.nav}>
                 <Link
                   href={l.href}
                   className="block px-4 py-3 text-sm font-bold transition-colors"
@@ -302,8 +307,8 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
+            {MENU_CATEGORIES.map((cat) => (
+              <li key={cat.slug} data-nav={cat.nav}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block px-4 py-3 text-sm font-medium transition-colors"

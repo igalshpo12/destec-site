@@ -8,7 +8,7 @@
  * Classification is by DB category and is three-way: dental only, medical only, or both.
  * Anything NOT listed here belongs to both sides, so a new category never disappears.
  */
-import { NAV_CATEGORIES, CATALOG_MANUFACTURERS } from '@/lib/utils';
+import { NAV_CATEGORIES, MEDICAL_NAV_CATEGORIES, CATALOG_MANUFACTURERS } from '@/lib/utils';
 
 export type Side = 'dental' | 'medical';
 export const SIDES: Side[] = ['dental', 'medical'];
@@ -30,13 +30,11 @@ export const DENTAL_ONLY_CATEGORIES = [
   'דיסקים וסטריפים', 'גומיות ליטוש', "פרופיג'ט - MK-DENT",
   // dental handpieces
   'ידיתנים 1:1', 'טורבינות Jinme', 'טורבינות MK-DENT', 'זוויתנים 1:1', 'זוויתנים 1:5 (מגבירי מהירות)',
-  'זוויתנים 20:1 (השתלות)', 'זוויתני השתלות',
-  // dental motors, implantology
+  // dental motors, implant prosthetics
   'מנועים של חברת Jinme', 'מיקרומוטורים של חברת Jinme', 'מנועים של חברת MK-DENT', 'מנועים טכניים',
-  'פיזיודיספנסרים', 'צינורות לפיזיאודיספנסר', "פיאזוסארג'רי", "טיפים לפיאזוסארג'רי",
   'מברגת טורק חשמלית', 'מברגת מומנט חשמלית', 'מפתחות הברגה', 'מזרקי אספירציה',
-  // handpiece care, extraction
-  'שמן פרימיום סינטטלי מלא', 'פיות שימון מכל הסוגים', 'מפתח טורק לסקיילר', 'Exo-Safe', 'Safe-Relax', 'Osteo Safe',
+  // handpiece care, crown removal
+  'שמן פרימיום סינטטלי מלא', 'פיות שימון מכל הסוגים', 'מפתח טורק לסקיילר', 'Safe-Relax',
   // couplings
   'חיבור EMS', 'חיבור SATALEC', 'חיבור Kavo', 'חיבור NSK', 'חיבור W&H',
   // clinic
@@ -47,7 +45,9 @@ export const DENTAL_ONLY_CATEGORIES = [
 export const MEDICAL_ONLY_CATEGORIES = ['מכשירי רפואה כללית', 'מערכות שאיבה והזרקה'];
 
 // Everything else is shared: אלקטרוכירורגיה, מערכות שליטה ומנועים כירורגיים, ידיתנים כירורגיים,
-// עגלות כירורגיות, autoclaves & cleaning…
+// עגלות כירורגיות, autoclaves & cleaning — and the oral & maxillofacial surgery range
+// (פיזיודיספנסרים + צינורות, פיאזוסארג'רי + טיפים, זוויתני השתלות, Osteo Safe, Exo-Safe),
+// which the medical menu lists under "פה ולסת".
 
 /** DB categories that must NOT be shown on `side` (= the other side's exclusive ones). */
 export function categoriesHiddenOn(side: Side): string[] {
@@ -56,7 +56,7 @@ export function categoriesHiddenOn(side: Side): string[] {
 
 /** Which side a nav category is exclusive to, or null when it has something for both. */
 export function navCategoryOnlySide(slug: string): Side | null {
-  const cat = NAV_CATEGORIES.find((c) => c.slug === slug);
+  const cat = NAV_CATEGORIES.find((c) => c.slug === slug) ?? MEDICAL_NAV_CATEGORIES.find((c) => c.slug === slug);
   if (!cat) return null;
   for (const side of SIDES) {
     const hidden = categoriesHiddenOn(otherSide(side));
@@ -66,8 +66,25 @@ export function navCategoryOnlySide(slug: string): Side | null {
   return null;
 }
 
-/** Manufacturers whose whole range is dental (as stored in catalog_products.manufacturer). */
-const DENTAL_ONLY_MANUFACTURERS = ['AJAX', 'MDT', 'JINME', 'MK-DENT', 'SAESHIN', 'ATITAN', 'MicroNX'];
+/**
+ * A `?category=` slug that belongs to the other side's menu. Each side has its own menu, so a
+ * visitor only gets here from a shared link or a page of the other side — the catalogue then
+ * shows that category in full instead of a clipped (or empty) slice under a foreign heading.
+ */
+export function categoryOfOtherSide(slug: string, side: Side): boolean {
+  if (side === 'medical') return NAV_CATEGORIES.some((c) => c.slug === slug);
+  return navCategoryOnlySide(slug) === 'medical';
+}
+
+/** The category menu of a side (null / dental = the main menu). */
+export const navCategoriesFor = (side: Side | null) => (side === 'medical' ? MEDICAL_NAV_CATEGORIES : NAV_CATEGORIES);
+
+/**
+ * Manufacturers whose whole range is dental (as stored in catalog_products.manufacturer).
+ * Jinme (implant contra-angles) and Saeshin (physiodispensers, piezo) also sit in the shared
+ * oral-surgery range, so they are not listed.
+ */
+const DENTAL_ONLY_MANUFACTURERS = ['AJAX', 'MDT', 'MK-DENT', 'ATITAN', 'MicroNX'];
 
 export function manufacturerOnlySide(value: string): Side | null {
   return DENTAL_ONLY_MANUFACTURERS.includes(value) ? 'dental' : null;

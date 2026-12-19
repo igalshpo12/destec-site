@@ -1,17 +1,19 @@
 'use client';
 import Link from 'next/link';
-import { navCategoryOnlySide } from '@/lib/side';
+import { MEDICAL_NAV_CATEGORIES } from '@/lib/utils';
 import HomeLink from '@/components/layout/HomeLink';
 import CookieSettingsButton from '@/components/analytics/CookieSettingsButton';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 
 const CATEGORIES = [
-  { label: 'מקדחים',             slug: 'drills'        },
-  { label: 'ליטוש וגימור',       slug: 'polishing'     },
-  { label: 'טורבינות וזוויתנים', slug: 'handpieces'    },
-  { label: 'כירורגיה והשתלות',   slug: 'surgery'       },
-  { label: 'מנועים',             slug: 'motors'        },
-  { label: 'סטריליזציה',         slug: 'sterilization' },
+  { label: 'מקדחים',             slug: 'drills',        nav: 'dental' },
+  { label: 'ליטוש וגימור',       slug: 'polishing',     nav: 'dental' },
+  { label: 'טורבינות וזוויתנים', slug: 'handpieces',    nav: 'dental' },
+  { label: 'כירורגיה והשתלות',   slug: 'surgery',       nav: 'dental' },
+  { label: 'מנועים',             slug: 'motors',        nav: 'dental' },
+  { label: 'סטריליזציה',         slug: 'sterilization', nav: 'dental' },
+  // the medical side's own list (globals.css shows one of the two — data-nav)
+  ...MEDICAL_NAV_CATEGORIES.map((c) => ({ label: c.label, slug: c.slug, nav: 'medical' })),
 ];
 
 const SERVICES = [
@@ -91,7 +93,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5">
               {CATEGORIES.map((cat) => (
-                <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
+                <li key={cat.slug} data-nav={cat.nav}>
                   <Link
                     href={`/catalog?category=${cat.slug}`}
                     className="text-sm transition-colors duration-150"

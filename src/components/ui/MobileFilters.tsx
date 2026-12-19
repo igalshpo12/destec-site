@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import FilterSidebar from '@/components/ui/FilterSidebar';
+import type { Side } from '@/lib/side';
 
 /** Catalog filters for phones/tablets: one compact button that opens the filter panel in place. */
-export default function MobileFilters() {
+export default function MobileFilters({ side = null }: { side?: Side | null }) {
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
   const active = ['category', 'manufacturer'].filter((k) => params.get(k)).length;
@@ -36,7 +37,7 @@ export default function MobileFilters() {
       </button>
       {open && (
         <div id="mobile-catalog-filters" className="mt-3">
-          <FilterSidebar />
+          <FilterSidebar side={side} />
         </div>
       )}
     </div>

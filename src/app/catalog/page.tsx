@@ -8,7 +8,7 @@ import FilterSidebar from '@/components/ui/FilterSidebar';
 import MobileFilters from '@/components/ui/MobileFilters';
 import { Search, Loader2, Package, MessageCircle } from 'lucide-react';
 import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
-import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, navCategoryOnlySide, otherSide } from '@/lib/side';
+import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, categoryOfOtherSide, manufacturerOnlySide, otherSide } from '@/lib/side';
 
 export const metadata: Metadata = {
   title: 'קטלוג מוצרים',
@@ -39,7 +39,9 @@ async function fetchCatalogProducts(params: {
   side?: Side | null;
 }): Promise<{ items: EquipmentWithPrice[]; total: number }> {
   if (!CATALOG_LIVE) return { items: [], total: 0 };
-  const { q, category, manufacturer, page = 1, side } = params;
+  const { q, manufacturer, page = 1, side } = params;
+  // An equipment group (?category=dental|medical) is a whole side, applied through `side`.
+  const category = parseSide(params.category) ? '' : params.category;
   // Internal categories are always hidden; on a side, so are the other side's exclusive ones.
   const hidden = [...HIDDEN_CATEGORIES, ...(side ? categoriesHiddenOn(side) : [])];
   const from = (page - 1) * PAGE_SIZE;
@@ -281,18 +283,23 @@ export default async function CatalogPage({ searchParams }: PageProps) {
   // The side chosen on the entry page limits the listing — unless the visitor asked for
   // everything (scope=all), is searching by text (search always covers the whole catalogue),
   // or opened an equipment group (?category=dental|medical), which names its own slice.
-  // An explicit manufacturer, or a category that only exists on the other side, is a direct
-  // request too (footer links, shared links, "למערכות Nouvag") — never answer it with nothing.
+  // A category from the other side's menu, or a manufacturer that only exists there, is a
+  // direct request too (shared links, pages of the other side) — never answer it with nothing.
   const cookieSide = parseSide((await cookies()).get(SIDE_COOKIE)?.value);
+  const groupSide = parseSide(category); // ?category=dental|medical = that whole side
   const explicit =
-    Boolean(q) || Boolean(manufacturer) || parseSide(category) !== null ||
-    (cookieSide !== null && navCategoryOnlySide(category) === otherSide(cookieSide));
-  const side = scope === 'all' || explicit ? null : cookieSide;
+    Boolean(q) || groupSide !== null ||
+    (cookieSide !== null &&
+      (categoryOfOtherSide(category, cookieSide) ||
+        (Boolean(manufacturer) && manufacturerOnlySide(manufacturer) === otherSide(cookieSide))));
+  const side = groupSide ?? (scope === 'all' || explicit ? null : cookieSide);
+  // The filter lists the menu of the side the visitor is on, unless they asked for everything.
+  const filterSide = scope === 'all' ? null : (groupSide ?? cookieSide);
 
   const { items, total } = await fetchCatalogProducts({ q, category, manufacturer, page, side });
 
   return (
-    <div dir="rtl" className={`max-w-7xl mx-auto px-4 py-8 ${side ? '' : 'side-all'}`}>
+    <div dir="rtl" className="max-w-7xl mx-auto px-4 py-8">
       {/* Search bar — mobile */}
       <form action="/catalog" method="get" className="mb-6 sm:hidden">
         <div className="relative">
@@ -311,7 +318,7 @@ export default async function CatalogPage({ searchParams }: PageProps) {
       {/* Filters — phones & tablets: a collapsible panel above the grid, never a column beside it */}
       <div className="lg:hidden mb-5">
         <Suspense fallback={null}>
-          <MobileFilters />
+          <MobileFilters side={filterSide} />
         </Suspense>
       </div>
 
@@ -323,7 +330,7 @@ export default async function CatalogPage({ searchParams }: PageProps) {
               <Loader2 className="w-6 h-6 animate-spin text-gray-300" />
             </div>
           }>
-            <FilterSidebar />
+            <FilterSidebar side={filterSide} />
           </Suspense>
         </div>
 
