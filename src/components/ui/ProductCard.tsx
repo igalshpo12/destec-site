@@ -6,22 +6,8 @@ import type { ReactNode } from 'react';
 import { EquipmentWithPrice } from '@/lib/supabase';
 import { formatPrice, CATEGORY_LABELS, shortName } from '@/lib/utils';
 import AddToCartButton from '@/components/cart/AddToCartButton';
+import { brandColor } from '@/lib/brands';
 
-/* Brand → accent color map */
-const BRAND_COLORS: Record<string, { accent: string; letter: string }> = {
-  NSK:               { accent: '#c0392b', letter: 'N' },
-  'W&H':             { accent: '#1e3a6e', letter: 'W' },
-  KaVo:              { accent: '#005baa', letter: 'K' },
-  'MK-dent':         { accent: '#d35400', letter: 'M' },
-  Nouvag:            { accent: '#27ae60', letter: 'N' },
-  'Bien-Air':        { accent: '#2c3e50', letter: 'B' },
-  Anthogyr:          { accent: '#8e44ad', letter: 'A' },
-  'Dentsply Sirona': { accent: '#00589b', letter: 'D' },
-  JINME:             { accent: '#e74c3c', letter: 'J' },
-  AJAX:              { accent: '#1e90ff', letter: 'A' },
-};
-
-const FALLBACK = { accent: '#1a2b4a', letter: '?' };
 
 /** Returns an inline SVG icon for the given category slug */
 function getCategoryIcon(category: string): ReactNode {
@@ -169,7 +155,9 @@ interface Props {
 
 export default function ProductCard({ item, showSaleBadge = false }: Props) {
   const mfr = item.manufacturer || '';
-  const brand = BRAND_COLORS[mfr] || FALLBACK;
+  const brand = brandColor(mfr);
+  // Known brands get a faint brand-coloured outline; unknown ones keep the neutral grey.
+  const edge = brand.known ? `${brand.accent}66` : '#e8ecf0';
   const categoryLabel = item.category ? (CATEGORY_LABELS[item.category] || item.category) : null;
   const displayName = shortName(item);
 
@@ -190,10 +178,10 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
       dir="rtl"
       className="group relative cursor-pointer bg-white flex flex-col overflow-hidden transition-all duration-250"
       style={{
-        borderRight: `2px solid ${brand.accent}`,
-        borderTop: '1px solid #e8ecf0',
-        borderBottom: '1px solid #e8ecf0',
-        borderLeft: '1px solid #e8ecf0',
+        borderRight: `4px solid ${brand.accent}`,
+        borderTop: `1px solid ${edge}`,
+        borderBottom: `1px solid ${edge}`,
+        borderLeft: `1px solid ${edge}`,
         borderRadius: '2px 10px 10px 2px',
         boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
         willChange: 'transform, box-shadow',
@@ -202,15 +190,11 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
         const el = e.currentTarget as HTMLElement;
         el.style.transform = 'translateY(-4px)';
         el.style.boxShadow = `0 12px 32px rgba(0,0,0,0.10), 0 0 0 1px ${brand.accent}30`;
-        el.style.borderRightColor = brand.accent;
-        el.style.borderRightWidth = '3px';
       }}
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLElement;
         el.style.transform = '';
         el.style.boxShadow = '0 1px 4px rgba(0,0,0,0.04)';
-        el.style.borderRightColor = brand.accent;
-        el.style.borderRightWidth = '2px';
       }}
     >
       {/* Whole-card click target (stretched link) — sits under the visible content */}
@@ -229,7 +213,7 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
             src={categoryImage}
             alt={categoryLabel || item.category || ''}
             fill
-            className={item.image_url ? 'object-contain p-4' : 'object-cover'}
+            className={item.image_url ? 'object-contain p-2 sm:p-4' : 'object-cover'}
             onError={() => setImgError(true)}
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
           />
@@ -242,11 +226,11 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
         {/* Manufacturer pill — top right */}
         {mfr && (
           <span
-            className="absolute top-2.5 right-2.5 text-xs font-bold px-2.5 py-1 rounded-full"
+            className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 text-xs font-bold px-2.5 py-1 rounded-full"
             style={{
-              background: '#fff',
-              color: brand.accent,
-              border: `1px solid ${brand.accent}40`,
+              background: brand.accent,
+              color: brand.onAccent,
+              boxShadow: '0 1px 3px rgba(16,32,58,0.18)',
               fontSize: '0.65rem',
               letterSpacing: '0.06em',
             }}
@@ -272,7 +256,7 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
         {/* Category tag — bottom left */}
         {categoryLabel && (
           <span
-            className="absolute bottom-2.5 left-2.5 text-xs px-2 py-0.5 rounded"
+            className="hidden sm:inline absolute bottom-2.5 left-2.5 text-xs px-2 py-0.5 rounded"
             style={{
               background: 'rgba(240,244,248,0.9)',
               color: '#4a5568',
@@ -287,7 +271,7 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
       </div>
 
       {/* Content */}
-      <div className="flex flex-col flex-1 p-4 gap-2.5">
+      <div className="flex flex-col flex-1 p-3 sm:p-4 gap-2 sm:gap-2.5">
         {/* Item number */}
         {item.item_number && (
           <span
@@ -352,14 +336,18 @@ export default function ProductCard({ item, showSaleBadge = false }: Props) {
             href={`/catalog/${item.id}`}
             className="relative z-[2] flex-shrink-0 text-xs font-semibold px-2.5 sm:px-3.5 py-2 rounded-lg transition-colors duration-150"
             style={{
-              background: '#1a2b4a',
-              color: '#fff',
+              background: brand.accent,
+              color: brand.onAccent,
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = brand.accent;
+              const el = e.currentTarget as HTMLElement;
+              el.style.background = '#1a2b4a';
+              el.style.color = '#fff';
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background = '#1a2b4a';
+              const el = e.currentTarget as HTMLElement;
+              el.style.background = brand.accent;
+              el.style.color = brand.onAccent;
             }}
           >
             פרטים

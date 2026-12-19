@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { supabase, EquipmentWithPrice, inferCategory } from '@/lib/supabase';
 import ProductCard from '@/components/ui/ProductCard';
 import FilterSidebar from '@/components/ui/FilterSidebar';
-import { Search, Loader2, SlidersHorizontal, Package, MessageCircle } from 'lucide-react';
+import MobileFilters from '@/components/ui/MobileFilters';
+import { Search, Loader2, Package, MessageCircle } from 'lucide-react';
 import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -94,6 +95,21 @@ async function fetchCatalogProducts(params: {
   return { items, total: count || 0 };
 }
 
+const pagerBtn =
+  'inline-flex items-center justify-center min-w-9 h-9 px-2 sm:min-w-10 sm:h-10 sm:px-3 rounded-lg text-sm transition-colors';
+
+/** Page numbers to show: first, current±1, last — `null` marks a gap. */
+function pagerItems(page: number, totalPages: number): (number | null)[] {
+  const wanted = [1, page - 1, page, page + 1, totalPages].filter((p) => p >= 1 && p <= totalPages);
+  const pages = [...new Set(wanted)].sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  pages.forEach((p, i) => {
+    if (i > 0 && p - pages[i - 1] > 1) out.push(null);
+    out.push(p);
+  });
+  return out;
+}
+
 function CatalogContent({ items, total, page, q, category, manufacturer }: {
   items: EquipmentWithPrice[];
   total: number;
@@ -103,6 +119,8 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
   manufacturer: string;
 }) {
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  const pageHref = (p: number) =>
+    `/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), page: String(p) }).toString()}`;
   const catLabel = category
     ? (findCatalogCategory(category)?.label || category)
     : '';
@@ -129,31 +147,36 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
           <p className="text-sm mt-1">נסה לשנות את הסינון או מילות החיפוש</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {items.map((item) => (
             <ProductCard key={item.id} item={item} />
           ))}
         </div>
       )}
 
-      {/* Pagination */}
+      {/* Pagination — windowed (first · current±1 · last) so it always fits a phone */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-10" dir="ltr">
+        <nav
+          aria-label="עמודים"
+          className="flex flex-wrap items-center justify-center gap-1 sm:gap-2 mt-10"
+          dir="ltr"
+        >
           {page > 1 && (
-            <a
-              href={`/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), page: String(page - 1) }).toString()}`}
-              className="px-4 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors"
-            >
+            <a href={pageHref(page - 1)} aria-label="העמוד הקודם" className={`${pagerBtn} border border-gray-200 hover:bg-gray-50`}>
               ←
             </a>
           )}
-          {Array.from({ length: Math.min(7, totalPages) }, (_, i) => {
-            const p = i + 1;
-            return (
+          {pagerItems(page, totalPages).map((p, i) =>
+            p === null ? (
+              <span key={`gap-${i}`} className="w-5 text-center text-sm text-gray-400" aria-hidden="true">
+                …
+              </span>
+            ) : (
               <a
                 key={p}
-                href={`/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), page: String(p) }).toString()}`}
-                className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+                href={pageHref(p)}
+                aria-current={p === page ? 'page' : undefined}
+                className={`${pagerBtn} ${
                   p === page
                     ? 'bg-[#1a2b4a] text-white font-semibold'
                     : 'border border-gray-200 hover:bg-gray-50'
@@ -161,17 +184,14 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
               >
                 {p}
               </a>
-            );
-          })}
+            )
+          )}
           {page < totalPages && (
-            <a
-              href={`/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), page: String(page + 1) }).toString()}`}
-              className="px-4 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors"
-            >
+            <a href={pageHref(page + 1)} aria-label="העמוד הבא" className={`${pagerBtn} border border-gray-200 hover:bg-gray-50`}>
               →
             </a>
           )}
-        </div>
+        </nav>
       )}
     </div>
   );
@@ -243,6 +263,13 @@ export default async function CatalogPage({ searchParams }: PageProps) {
         </div>
       </form>
 
+      {/* Filters — phones & tablets: a collapsible panel above the grid, never a column beside it */}
+      <div className="lg:hidden mb-5">
+        <Suspense fallback={null}>
+          <MobileFilters />
+        </Suspense>
+      </div>
+
       <div className="flex gap-6">
         {/* Sidebar */}
         <div className="hidden lg:block w-56 flex-shrink-0">
@@ -253,17 +280,6 @@ export default async function CatalogPage({ searchParams }: PageProps) {
           }>
             <FilterSidebar />
           </Suspense>
-        </div>
-
-        {/* Mobile filter hint */}
-        <div className="lg:hidden mb-4 flex gap-2">
-          <a
-            href="/catalog"
-            className="flex items-center gap-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-xl px-4 py-2 hover:border-[#1e90ff] hover:text-[#1e90ff] transition-colors"
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            <span>סינון</span>
-          </a>
         </div>
 
         {/* Main content */}
