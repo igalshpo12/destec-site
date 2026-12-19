@@ -33,7 +33,7 @@ test.describe('Homepage', () => {
   });
 
   test('product tabs show real items after hydration', async ({ page }) => {
-    await page.goto(BASE);
+    await page.goto(`${BASE}/dental`) /* `/` is the dental-or-medical chooser; product tabs live on the side home pages */;
     // Wait for client-side hydration — products load via Supabase after mount
     await page.waitForFunction(() => {
       return document.body.innerText.includes('₪');
@@ -41,7 +41,7 @@ test.describe('Homepage', () => {
   });
 
   test('no internal service records in product tabs', async ({ page }) => {
-    await page.goto(BASE);
+    await page.goto(`${BASE}/dental`);
     await page.waitForTimeout(5000); // let products load
     await expect(page.locator('body')).not.toContainText('ביקור טכנאי');
     await expect(page.locator('body')).not.toContainText('מנוי חודשי');

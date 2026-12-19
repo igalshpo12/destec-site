@@ -8,7 +8,7 @@ import FilterSidebar from '@/components/ui/FilterSidebar';
 import MobileFilters from '@/components/ui/MobileFilters';
 import { Search, Loader2, Package, MessageCircle } from 'lucide-react';
 import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
-import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn } from '@/lib/side';
+import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, navCategoryOnlySide, otherSide } from '@/lib/side';
 
 export const metadata: Metadata = {
   title: 'קטלוג מוצרים',
@@ -118,7 +118,9 @@ function pagerItems(page: number, totalPages: number): (number | null)[] {
   return out;
 }
 
-function CatalogContent({ items, total, page, q, category, manufacturer, scope, side, cookieSide }: {
+function CatalogContent({ items, total, page, q, category, manufacturer, scope, side, cookieSide, explicit }: {
+  /** the request named its own slice (search, manufacturer, group, other side's category) */
+  explicit: boolean;
   scope: string;
   /** side the listing is limited to (null = whole catalogue) */
   side: Side | null;
@@ -132,7 +134,6 @@ function CatalogContent({ items, total, page, q, category, manufacturer, scope, 
   manufacturer: string;
 }) {
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  const isGroup = parseSide(category) !== null; // ?category=dental|medical names its own slice
   const scopeHref = (s: string) =>
     `/catalog?${new URLSearchParams({ ...(category && { category }), ...(manufacturer && { manufacturer }), ...(s && { scope: s }) }).toString()}`;
   const pageHref = (p: number) =>
@@ -154,7 +155,7 @@ function CatalogContent({ items, total, page, q, category, manufacturer, scope, 
           </p>
         </div>
         {/* Which slice is on screen, and the way out of it */}
-        {cookieSide && !q && !isGroup && (
+        {cookieSide && !explicit && (
           <p className="text-sm text-gray-500" data-testid="catalog-scope">
             {side ? (
               <>
@@ -280,8 +281,13 @@ export default async function CatalogPage({ searchParams }: PageProps) {
   // The side chosen on the entry page limits the listing — unless the visitor asked for
   // everything (scope=all), is searching by text (search always covers the whole catalogue),
   // or opened an equipment group (?category=dental|medical), which names its own slice.
+  // An explicit manufacturer, or a category that only exists on the other side, is a direct
+  // request too (footer links, shared links, "למערכות Nouvag") — never answer it with nothing.
   const cookieSide = parseSide((await cookies()).get(SIDE_COOKIE)?.value);
-  const side = scope === 'all' || q || parseSide(category) ? null : cookieSide;
+  const explicit =
+    Boolean(q) || Boolean(manufacturer) || parseSide(category) !== null ||
+    (cookieSide !== null && navCategoryOnlySide(category) === otherSide(cookieSide));
+  const side = scope === 'all' || explicit ? null : cookieSide;
 
   const { items, total } = await fetchCatalogProducts({ q, category, manufacturer, page, side });
 
@@ -332,6 +338,7 @@ export default async function CatalogPage({ searchParams }: PageProps) {
           scope={scope}
           side={side}
           cookieSide={cookieSide}
+          explicit={explicit}
         />
       </div>
     </div>

@@ -14,6 +14,7 @@ const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string }[] = [
 ];
 import CartButton from '@/components/cart/CartButton';
 import SideSwitch from '@/components/layout/SideSwitch';
+import HomeLink from '@/components/layout/HomeLink';
 import { navCategoryOnlySide } from '@/lib/side';
 
 export default function Header() {
@@ -87,14 +88,14 @@ export default function Header() {
         {/* Logo — on phones it is pinned to the exact centre of the bar; the icons split around it
             (menu · cart · account on one side, WhatsApp · Instagram on the other). */}
         <div className="max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 sm:flex-1 flex justify-center">
-          <Link href="/" aria-label="DES - דף הבית">
+          <HomeLink aria-label="DES - דף הבית">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/des_logo.png"
               alt="DES"
               className="block h-[52px] max-[359px]:h-10 w-auto max-w-none object-contain"
             />
-          </Link>
+          </HomeLink>
         </div>
 
         {/* Actions */}

@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { navCategoryOnlySide } from '@/lib/side';
+import HomeLink from '@/components/layout/HomeLink';
 import CookieSettingsButton from '@/components/analytics/CookieSettingsButton';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 
@@ -41,7 +43,7 @@ export default function Footer() {
           {/* Column 1: Brand */}
           <div>
             {/* Logo */}
-            <Link href="/" className="inline-flex items-center gap-3 mb-5 group">
+            <HomeLink className="inline-flex items-center gap-3 mb-5 group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/des_logo.png"
@@ -52,7 +54,7 @@ export default function Footer() {
                   objectFit: 'contain',
                 }}
               />
-            </Link>
+            </HomeLink>
 
             <p
               className="text-sm leading-relaxed mb-5"
@@ -89,7 +91,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5">
               {CATEGORIES.map((cat) => (
-                <li key={cat.slug}>
+                <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
                   <Link
                     href={`/catalog?category=${cat.slug}`}
                     className="text-sm transition-colors duration-150"
@@ -115,6 +117,17 @@ export default function Footer() {
             <ul className="space-y-2.5">
               {SERVICES.map((svc) => (
                 <li key={svc.href}>
+                  {svc.href.startsWith('/#') ? (
+                  <HomeLink
+                    hash={svc.href.slice(1)}
+                    className="text-sm transition-colors duration-150"
+                    style={{ color: 'rgba(255,255,255,0.5)' }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)'; }}
+                  >
+                    {svc.label}
+                  </HomeLink>
+                  ) : (
                   <Link
                     href={svc.href}
                     className="text-sm transition-colors duration-150"
@@ -124,6 +137,7 @@ export default function Footer() {
                   >
                     {svc.label}
                   </Link>
+                  )}
                 </li>
               ))}
             </ul>

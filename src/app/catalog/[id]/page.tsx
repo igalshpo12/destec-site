@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import HomeLink from '@/components/layout/HomeLink';
 import { notFound } from 'next/navigation';
 import { supabase, EquipmentWithPrice } from '@/lib/supabase';
 import { formatPrice, CATEGORY_LABELS, CATALOG_LIVE } from '@/lib/utils';
@@ -90,7 +91,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     <div dir="rtl" className="max-w-6xl mx-auto px-4 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm text-gray-400 mb-6" aria-label="פירורי לחם">
-        <Link href="/" className="hover:text-[#1e90ff] transition-colors">בית</Link>
+        <HomeLink className="hover:text-[#1e90ff] transition-colors">בית</HomeLink>
         <ChevronLeft className="w-3.5 h-3.5" />
         <Link href="/catalog" className="hover:text-[#1e90ff] transition-colors">קטלוג</Link>
         <ChevronLeft className="w-3.5 h-3.5" />
