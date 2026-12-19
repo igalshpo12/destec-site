@@ -31,7 +31,7 @@ export default function FilterSidebar() {
   const hasActiveFilters = currentCategory || currentManufacturer;
 
   return (
-    <aside dir="rtl" className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sticky top-24">
+    <aside dir="rtl" className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 lg:sticky lg:top-24">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-[#1a2b4a]" />
