@@ -8,6 +8,8 @@ import SiteAnalytics from '@/components/analytics/SiteAnalytics';
 import AccessibilityWidget from '@/components/a11y/AccessibilityWidget';
 import { CartProvider } from '@/lib/cart';
 import CartToast from '@/components/cart/CartToast';
+import SideSync from '@/components/layout/SideSync';
+import { SIDE_INIT } from '@/lib/side';
 
 // Restore saved accessibility settings before paint (no flash of unstyled content)
 const A11Y_INIT = `(function(){try{var s=JSON.parse(localStorage.getItem('des-a11y')||'{}'),d=document.documentElement;
@@ -50,9 +52,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he" dir="rtl" className={notoSansHebrew.variable}>
+    <html lang="he" dir="rtl" className={notoSansHebrew.variable} suppressHydrationWarning /* data-side is set before hydration by SIDE_INIT */>
       <body className={`${notoSansHebrew.variable} font-sans antialiased bg-gray-50 text-gray-900`}>
         <script dangerouslySetInnerHTML={{ __html: A11Y_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: SIDE_INIT }} />
+        <SideSync />
         <a href="#main-content" className="skip-link">דלג לתוכן הראשי</a>
         <CartProvider>
           <div id="site">

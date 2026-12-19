@@ -6,11 +6,15 @@ import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
 import { NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
 
 // Leading nav entries: the whole catalog, then the two equipment groups.
-const CATALOG_ENTRY_LINKS = [
+// A group link (ציוד דנטלי / ציוד רפואי) is hidden on the other side; nav categories that
+// have nothing for a side are hidden there too (data-side-only + the rule in globals.css).
+const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string }[] = [
   { href: '/catalog', label: 'כל המוצרים' },
-  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label })),
+  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: g.slug })),
 ];
 import CartButton from '@/components/cart/CartButton';
+import SideSwitch from '@/components/layout/SideSwitch';
+import { navCategoryOnlySide } from '@/lib/side';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -190,9 +194,13 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <ul className="flex items-center justify-center flex-wrap">
+            <li className="ml-3">
+              <SideSwitch />
+            </li>
             {CATALOG_ENTRY_LINKS.map((l, i) => (
               <li
                 key={l.href}
+                data-side-only={l.only}
                 className={i === CATALOG_ENTRY_LINKS.length - 1 ? 'ml-2 pl-2' : ''}
                 style={i === CATALOG_ENTRY_LINKS.length - 1 ? { borderLeft: '1px solid #e8ecf0' } : undefined}
               >
@@ -210,7 +218,7 @@ export default function Header() {
               </li>
             ))}
             {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug}>
+              <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
@@ -276,9 +284,13 @@ export default function Header() {
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#9ba3af' }} />
             </form>
           </div>
+          <div className="px-4 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid #e8ecf0' }}>
+            <span className="text-sm font-semibold" style={{ color: '#4a5568' }}>תחום</span>
+            <SideSwitch onNavigate={() => setMenuOpen(false)} />
+          </div>
           <ul className="py-1">
             {CATALOG_ENTRY_LINKS.map((l) => (
-              <li key={l.href}>
+              <li key={l.href} data-side-only={l.only}>
                 <Link
                   href={l.href}
                   className="block px-4 py-3 text-sm font-bold transition-colors"
@@ -290,7 +302,7 @@ export default function Header() {
               </li>
             ))}
             {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug}>
+              <li key={cat.slug} data-side-only={navCategoryOnlySide(cat.slug) ?? undefined}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block px-4 py-3 text-sm font-medium transition-colors"

@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { NAV_CATEGORIES, CATALOG_MANUFACTURERS } from '@/lib/utils';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { navCategoryOnlySide, manufacturerOnlySide } from '@/lib/side';
 
 export default function FilterSidebar() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function FilterSidebar() {
   function clearAll() {
     const p = new URLSearchParams();
     if (currentSearch) p.set('q', currentSearch);
+    if (params.get('scope')) p.set('scope', params.get('scope')!);
     router.push(`/catalog?${p.toString()}`);
   }
 
@@ -65,7 +67,7 @@ export default function FilterSidebar() {
             </button>
           </li>
           {NAV_CATEGORIES.map(({ slug, label }) => (
-            <li key={slug}>
+            <li key={slug} data-side-only={navCategoryOnlySide(slug) ?? undefined}>
               <button
                 onClick={() => updateParam('category', slug)}
                 className={`w-full text-right text-sm px-3 py-2 rounded-lg transition-colors ${
@@ -98,7 +100,7 @@ export default function FilterSidebar() {
             </button>
           </li>
           {CATALOG_MANUFACTURERS.map((s) => (
-            <li key={s.value}>
+            <li key={s.value} data-side-only={manufacturerOnlySide(s.value) ?? undefined}>
               <button
                 onClick={() => updateParam('manufacturer', s.value)}
                 className={`w-full text-right text-sm px-3 py-2 rounded-lg transition-colors ${

@@ -220,3 +220,14 @@ html.a11y-big-cursor * {
   outline: 3px solid #1e90ff;
   outline-offset: 2px;
 }
+
+/* ── Dental / medical sides ─────────────────────────────────────────────────
+   <html data-side> is set before paint (SIDE_INIT in src/lib/side.ts). Anything tagged
+   data-side-only="dental|medical" disappears on the other side; `.side-all` (the catalogue
+   when it is showing everything) switches that off again. */
+html[data-side='medical'] [data-side-only='dental'],
+html[data-side='dental'] [data-side-only='medical'] { display: none !important; }
+html[data-side] .side-all [data-side-only] { display: revert !important; }
+/* The side switch: highlight the side you are on. */
+html[data-side='dental'] [data-side-link='dental'],
+html[data-side='medical'] [data-side-link='medical'] { background: #1a2b4a; color: #fff; }
