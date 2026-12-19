@@ -5,9 +5,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MessageCircle, Search } from 'lucide-react';
 import s from './studio.module.css';
+import type { Side } from '@/lib/side';
 
 type Slide = {
   key: string;
+  /** which home pages show this slide */
+  sides: Side[];
   tab: string;
   img?: string;
   video?: string;
@@ -24,9 +27,10 @@ type Slide = {
   shrink?: boolean;
 };
 
-const SLIDES: Slide[] = [
+const ALL_SLIDES: Slide[] = [
   {
     key: 'lab',
+    sides: ['dental'],
     tab: 'מעבדת שירות',
     video: '/videos/repair-explainer.mp4',
     poster: '/videos/repair-explainer-poster.jpg',
@@ -41,6 +45,7 @@ const SLIDES: Slide[] = [
   },
   {
     key: 'nouvag',
+    sides: ['medical'],
     tab: 'Nouvag',
     img: '/studio/vacuson-dark.webp',
     alt: 'Nouvag Vacuson 60 LP',
@@ -53,6 +58,7 @@ const SLIDES: Slide[] = [
   },
   {
     key: 'surtron',
+    sides: ['dental', 'medical'],
     tab: 'LED SpA',
     img: '/studio/surtron-dark.webp',
     alt: 'LED Surtron 300 HP',
@@ -60,7 +66,7 @@ const SLIDES: Slide[] = [
     title: ['Surtron 300 HP.', 'חיתוך, קרישה ובייפולר.'],
     lede: 'יחידת אלקטרוכירורגיה בהספק גבוה לכירורגיה אוראלית, פריודונטיה ורפואה כללית.',
     primary: { href: '/catalog/44fa86ba-9998-4ffd-a8b8-50a45ca7cc50', label: 'לעמוד המוצר' },
-    secondary: { href: '/catalog?category=surgery', label: 'לאלקטרוכירורגיה' },
+    secondary: { href: '/catalog?category=med-electro', label: 'לאלקטרוכירורגיה' },
     waText: 'שלום, אשמח לפרטים על LED Surtron 300 HP',
     shrink: true,
   },
@@ -68,7 +74,8 @@ const SLIDES: Slide[] = [
 
 const INTERVAL = 6500;
 
-export default function StudioHero() {
+export default function StudioHero({ side }: { side?: Side }) {
+  const SLIDES = side ? ALL_SLIDES.filter((sl) => sl.sides.includes(side)) : ALL_SLIDES;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -77,7 +84,7 @@ export default function StudioHero() {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), INTERVAL);
     return () => clearInterval(t);
-  }, [paused, i]);
+  }, [paused, i, SLIDES.length]);
 
   return (
     <section

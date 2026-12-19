@@ -135,9 +135,31 @@ export const CATALOG_GROUPS = [
   },
 ];
 
-/** A `?category=` slug → the DB categories it covers: an equipment group first, then a nav category. */
+/**
+ * The medical side's own menu — the dental headings above (מקדחים, טורבינות…) mean nothing to a
+ * surgeon, so the medical side gets its own grouping of the same DB categories.
+ * Kept out of NAV_CATEGORIES on purpose: scripts/gen-nav-categories.mjs rewrites that block.
+ */
+export const MEDICAL_NAV_CATEGORIES = [
+  { slug: 'med-electro', label: 'אלקטרוכירורגיה', dbCategories: ['אלקטרוכירורגיה'] },
+  { slug: 'med-suction', label: 'שאיבה והזרקה', dbCategories: ['מערכות שאיבה והזרקה'] },
+  { slug: 'med-motors', label: 'מנועים וידיתנים כירורגיים', dbCategories: ['מערכות שליטה ומנועים כירורגיים', 'ידיתנים כירורגיים'] },
+  { slug: 'med-general', label: 'רפואה כללית', dbCategories: ['מכשירי רפואה כללית'] },
+  {
+    slug: 'med-maxfac',
+    label: 'פה ולסת',
+    dbCategories: ['פיזיודיספנסרים', 'צינורות לפיזיאודיספנסר', 'פיאזוסארג\'רי', 'טיפים לפיאזוסארג\'רי', 'זוויתנים 20:1 (השתלות)', 'זוויתני השתלות', 'Osteo Safe', 'Exo-Safe'],
+  },
+  { slug: 'med-care', label: 'סטריליזציה ועגלות', dbCategories: ['אוטוקלאב (YESON)3 ליטר', 'אמבטית(YESON) 2.5 ליטר', 'Smart Cleaner', 'עגלות כירורגיות'] },
+];
+
+/** A `?category=` slug → the DB categories it covers: an equipment group, a nav category, or a medical-menu category. */
 export function findCatalogCategory(slug: string): { slug: string; label: string; dbCategories: string[] } | undefined {
-  return CATALOG_GROUPS.find((g) => g.slug === slug) ?? NAV_CATEGORIES.find((c) => c.slug === slug);
+  return (
+    CATALOG_GROUPS.find((g) => g.slug === slug) ??
+    NAV_CATEGORIES.find((c) => c.slug === slug) ??
+    MEDICAL_NAV_CATEGORIES.find((c) => c.slug === slug)
+  );
 }
 
 // Set to true to show catalog items publicly

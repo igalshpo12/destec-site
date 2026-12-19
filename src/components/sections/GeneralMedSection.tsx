@@ -111,7 +111,7 @@ export default function GeneralMedSection() {
               letterSpacing: '-0.01em',
             }}
           >
-            גם ברפואה כללית
+            ציוד רפואי וכירורגי
           </h2>
 
           <p
@@ -212,7 +212,7 @@ export default function GeneralMedSection() {
         {/* CTA */}
         <div className="flex flex-wrap gap-4 items-center">
           <Link
-            href="/catalog?category=surgery"
+            href="/catalog?category=medical"
             className="inline-flex items-center gap-3 font-semibold px-8 py-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
             style={{ background: '#1e90ff', color: '#ffffff' }}
           >

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { supabase, EquipmentWithPrice, inferCategory } from '@/lib/supabase';
 import ProductCard from '@/components/ui/ProductCard';
@@ -7,6 +8,7 @@ import FilterSidebar from '@/components/ui/FilterSidebar';
 import MobileFilters from '@/components/ui/MobileFilters';
 import { Search, Loader2, Package, MessageCircle } from 'lucide-react';
 import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
+import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, categoryOfOtherSide, manufacturerOnlySide, otherSide } from '@/lib/side';
 
 export const metadata: Metadata = {
   title: 'קטלוג מוצרים',
@@ -23,6 +25,8 @@ interface PageProps {
     category?: string;
     manufacturer?: string;
     page?: string;
+    /** `all` = ignore the visitor's dental/medical side and show the whole catalogue */
+    scope?: string;
   }>;
 }
 
@@ -31,9 +35,15 @@ async function fetchCatalogProducts(params: {
   category?: string;
   manufacturer?: string;
   page?: number;
+  /** the visitor's side, when the listing should be limited to it */
+  side?: Side | null;
 }): Promise<{ items: EquipmentWithPrice[]; total: number }> {
   if (!CATALOG_LIVE) return { items: [], total: 0 };
-  const { q, category, manufacturer, page = 1 } = params;
+  const { q, manufacturer, page = 1, side } = params;
+  // An equipment group (?category=dental|medical) is a whole side, applied through `side`.
+  const category = parseSide(params.category) ? '' : params.category;
+  // Internal categories are always hidden; on a side, so are the other side's exclusive ones.
+  const hidden = [...HIDDEN_CATEGORIES, ...(side ? categoriesHiddenOn(side) : [])];
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
@@ -45,7 +55,7 @@ async function fetchCatalogProducts(params: {
       { count: 'exact' }
     )
     .eq('is_active', true)
-    .not('category', 'in', `(${HIDDEN_CATEGORIES.map((c) => `"${c}"`).join(',')})`);
+    .not('category', 'in', `(${hidden.map((c) => `"${c}"`).join(',')})`);
 
   // Price tier filter — only tier=1
   // We'll filter in memory after fetch since left join with eq doesn't chain well for optional join
@@ -110,7 +120,14 @@ function pagerItems(page: number, totalPages: number): (number | null)[] {
   return out;
 }
 
-function CatalogContent({ items, total, page, q, category, manufacturer }: {
+function CatalogContent({ items, total, page, q, category, manufacturer, scope, side, cookieSide, explicit }: {
+  /** the request named its own slice (search, manufacturer, group, other side's category) */
+  explicit: boolean;
+  scope: string;
+  /** side the listing is limited to (null = whole catalogue) */
+  side: Side | null;
+  /** side the visitor chose on the entry page */
+  cookieSide: Side | null;
   items: EquipmentWithPrice[];
   total: number;
   page: number;
@@ -119,8 +136,10 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
   manufacturer: string;
 }) {
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  const scopeHref = (s: string) =>
+    `/catalog?${new URLSearchParams({ ...(category && { category }), ...(manufacturer && { manufacturer }), ...(s && { scope: s }) }).toString()}`;
   const pageHref = (p: number) =>
-    `/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), page: String(p) }).toString()}`;
+    `/catalog?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(manufacturer && { manufacturer }), ...(scope && { scope }), page: String(p) }).toString()}`;
   const catLabel = category
     ? (findCatalogCategory(category)?.label || category)
     : '';
@@ -131,12 +150,28 @@ function CatalogContent({ items, total, page, q, category, manufacturer }: {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
         <div>
           <h1 className="text-xl font-bold text-[#1a2b4a]">
-            {catLabel || manufacturer || (q ? `תוצאות: "${q}"` : 'כל הקטלוג')}
+            {catLabel || manufacturer || (q ? `תוצאות: "${q}"` : side ? `קטלוג ${SIDE_LABEL[side]}` : 'כל הקטלוג')}
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">
             {total.toLocaleString('he-IL')} מוצרים נמצאו
           </p>
         </div>
+        {/* Which slice is on screen, and the way out of it */}
+        {cookieSide && !explicit && (
+          <p className="text-sm text-gray-500" data-testid="catalog-scope">
+            {side ? (
+              <>
+                מוצג ציוד {SIDE_LABEL[side]} ·{' '}
+                <a href={scopeHref('all')} className="font-semibold text-[#1e90ff] hover:underline">לכל הקטלוג</a>
+              </>
+            ) : (
+              <>
+                מוצג כל הקטלוג ·{' '}
+                <a href={scopeHref('')} className="font-semibold text-[#1e90ff] hover:underline">רק ציוד {SIDE_LABEL[cookieSide]}</a>
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       {/* Grid */}
@@ -243,8 +278,25 @@ export default async function CatalogPage({ searchParams }: PageProps) {
   const category = sp.category || '';
   const manufacturer = sp.manufacturer || '';
   const page = Number(sp.page) || 1;
+  const scope = sp.scope === 'all' ? 'all' : '';
 
-  const { items, total } = await fetchCatalogProducts({ q, category, manufacturer, page });
+  // The side chosen on the entry page limits the listing — unless the visitor asked for
+  // everything (scope=all), is searching by text (search always covers the whole catalogue),
+  // or opened an equipment group (?category=dental|medical), which names its own slice.
+  // A category from the other side's menu, or a manufacturer that only exists there, is a
+  // direct request too (shared links, pages of the other side) — never answer it with nothing.
+  const cookieSide = parseSide((await cookies()).get(SIDE_COOKIE)?.value);
+  const groupSide = parseSide(category); // ?category=dental|medical = that whole side
+  const explicit =
+    Boolean(q) || groupSide !== null ||
+    (cookieSide !== null &&
+      (categoryOfOtherSide(category, cookieSide) ||
+        (Boolean(manufacturer) && manufacturerOnlySide(manufacturer) === otherSide(cookieSide))));
+  const side = groupSide ?? (scope === 'all' || explicit ? null : cookieSide);
+  // The filter lists the menu of the side the visitor is on, unless they asked for everything.
+  const filterSide = scope === 'all' ? null : (groupSide ?? cookieSide);
+
+  const { items, total } = await fetchCatalogProducts({ q, category, manufacturer, page, side });
 
   return (
     <div dir="rtl" className="max-w-7xl mx-auto px-4 py-8">
@@ -266,7 +318,7 @@ export default async function CatalogPage({ searchParams }: PageProps) {
       {/* Filters — phones & tablets: a collapsible panel above the grid, never a column beside it */}
       <div className="lg:hidden mb-5">
         <Suspense fallback={null}>
-          <MobileFilters />
+          <MobileFilters side={filterSide} />
         </Suspense>
       </div>
 
@@ -278,7 +330,7 @@ export default async function CatalogPage({ searchParams }: PageProps) {
               <Loader2 className="w-6 h-6 animate-spin text-gray-300" />
             </div>
           }>
-            <FilterSidebar />
+            <FilterSidebar side={filterSide} />
           </Suspense>
         </div>
 
@@ -290,6 +342,10 @@ export default async function CatalogPage({ searchParams }: PageProps) {
           q={q}
           category={category}
           manufacturer={manufacturer}
+          scope={scope}
+          side={side}
+          cookieSide={cookieSide}
+          explicit={explicit}
         />
       </div>
     </div>

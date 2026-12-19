@@ -220,3 +220,16 @@ html.a11y-big-cursor * {
   outline: 3px solid #1e90ff;
   outline-offset: 2px;
 }
+
+/* ── Dental / medical sides ─────────────────────────────────────────────────
+   <html data-side> is set before paint (SIDE_INIT in src/lib/side.ts). Anything tagged
+   data-side-only="dental|medical" disappears on the other side. */
+html[data-side='medical'] [data-side-only='dental'],
+html[data-side='dental'] [data-side-only='medical'] { display: none !important; }
+/* Each side has its own category menu: data-nav="dental" is the main one (also shown before a
+   side is chosen), data-nav="medical" replaces it on the medical side. */
+html:not([data-side='medical']) [data-nav='medical'],
+html[data-side='medical'] [data-nav='dental'] { display: none !important; }
+/* The side switch: highlight the side you are on. */
+html[data-side='dental'] [data-side-link='dental'],
+html[data-side='medical'] [data-side-link='medical'] { background: #1a2b4a; color: #fff; }

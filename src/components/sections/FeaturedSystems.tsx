@@ -9,8 +9,8 @@ const PANELS = [
     subtitle: 'מכשירי אלקטרוכירורגיה',
     description: 'מכשירי SURTRON לאלקטרוכירורגיה מאפשרים עבודה מדויקת ברקמות רכות',
     spec: 'ביפולרי / מונופולרי · הגנות דיגיטליות',
-    cta: 'ציוד כירורגי',
-    href: '/catalog?category=surgery',
+    cta: 'לאלקטרוכירורגיה',
+    href: '/catalog?category=med-electro',
     hero: { src: '/products/cutouts/surtron-300hp.webp', alt: 'LED Surtron 300 HP', caption: 'LED Surtron 300 HP' },
     more: [
       { src: '/products/cutouts/surtron-400hp.webp', label: 'Surtron 400 HP', q: 'Surtron 400' },

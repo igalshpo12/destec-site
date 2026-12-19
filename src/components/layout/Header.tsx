@@ -3,14 +3,24 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Wrench, Menu, X, UserRound } from 'lucide-react';
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon';
-import { NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
+import { NAV_CATEGORIES, MEDICAL_NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/utils';
 
 // Leading nav entries: the whole catalog, then the two equipment groups.
-const CATALOG_ENTRY_LINKS = [
+// A group link (ציוד דנטלי / ציוד רפואי) is hidden on the other side; nav categories that
+// have nothing for a side are hidden there too (data-side-only + the rule in globals.css).
+const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string; nav?: string }[] = [
   { href: '/catalog', label: 'כל המוצרים' },
-  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label })),
+  // on the medical side "כל המוצרים" already is the medical catalogue, so both group links go
+  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: g.slug === 'dental' ? 'dental' : undefined, nav: 'dental' })),
+];
+// Both menus are rendered; globals.css shows the one for the visitor's side (data-nav).
+const MENU_CATEGORIES = [
+  ...NAV_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, nav: 'dental' })),
+  ...MEDICAL_NAV_CATEGORIES.map((c) => ({ slug: c.slug, label: c.label, nav: 'medical' })),
 ];
 import CartButton from '@/components/cart/CartButton';
+import SideSwitch from '@/components/layout/SideSwitch';
+import HomeLink from '@/components/layout/HomeLink';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -83,14 +93,14 @@ export default function Header() {
         {/* Logo — on phones it is pinned to the exact centre of the bar; the icons split around it
             (menu · cart · account on one side, WhatsApp · Instagram on the other). */}
         <div className="max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 sm:flex-1 flex justify-center">
-          <Link href="/" aria-label="DES - דף הבית">
+          <HomeLink aria-label="DES - דף הבית">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/des_logo.png"
               alt="DES"
               className="block h-[52px] max-[359px]:h-10 w-auto max-w-none object-contain"
             />
-          </Link>
+          </HomeLink>
         </div>
 
         {/* Actions */}
@@ -190,9 +200,13 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <ul className="flex items-center justify-center flex-wrap">
+            <li className="ml-3">
+              <SideSwitch />
+            </li>
             {CATALOG_ENTRY_LINKS.map((l, i) => (
               <li
                 key={l.href}
+                data-side-only={l.only} data-nav={l.nav}
                 className={i === CATALOG_ENTRY_LINKS.length - 1 ? 'ml-2 pl-2' : ''}
                 style={i === CATALOG_ENTRY_LINKS.length - 1 ? { borderLeft: '1px solid #e8ecf0' } : undefined}
               >
@@ -209,8 +223,8 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug}>
+            {MENU_CATEGORIES.map((cat) => (
+              <li key={cat.slug} data-nav={cat.nav}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
@@ -276,9 +290,13 @@ export default function Header() {
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#9ba3af' }} />
             </form>
           </div>
+          <div className="px-4 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid #e8ecf0' }}>
+            <span className="text-sm font-semibold" style={{ color: '#4a5568' }}>תחום</span>
+            <SideSwitch onNavigate={() => setMenuOpen(false)} />
+          </div>
           <ul className="py-1">
             {CATALOG_ENTRY_LINKS.map((l) => (
-              <li key={l.href}>
+              <li key={l.href} data-side-only={l.only} data-nav={l.nav}>
                 <Link
                   href={l.href}
                   className="block px-4 py-3 text-sm font-bold transition-colors"
@@ -289,8 +307,8 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            {NAV_CATEGORIES.map((cat) => (
-              <li key={cat.slug}>
+            {MENU_CATEGORIES.map((cat) => (
+              <li key={cat.slug} data-nav={cat.nav}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
                   className="block px-4 py-3 text-sm font-medium transition-colors"

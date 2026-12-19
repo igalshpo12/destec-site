@@ -4,8 +4,12 @@ import { supabase, EquipmentWithPrice } from '@/lib/supabase';
 import { HIDDEN_CATEGORIES, CATALOG_LIVE, FEATURED_PRODUCT_IDS } from '@/lib/utils';
 import ProductCard from '@/components/ui/ProductCard';
 import Link from 'next/link';
+import { type Side, categoriesHiddenOn, MEDICAL_FEATURED_PRODUCT_IDS } from '@/lib/side';
 
-const HIDDEN_FILTER = `(${HIDDEN_CATEGORIES.map((c) => `"${c}"`).join(',')})` as const;
+/** PostgREST `in` list of categories to leave out: the internal ones plus the other side's. */
+const hiddenFilter = (side?: Side) =>
+  `(${[...HIDDEN_CATEGORIES, ...(side ? categoriesHiddenOn(side) : [])].map((c) => `"${c}"`).join(',')})`;
+const featuredIds = (side?: Side) => (side === 'medical' ? MEDICAL_FEATURED_PRODUCT_IDS : FEATURED_PRODUCT_IDS);
 
 const TABS = [
   { id: 'featured', label: 'מומלצים' },
@@ -27,14 +31,14 @@ const BASE_SELECT = `id, item_number, name_he, name_en, manufacturer, model, cat
 
 // Curated showcase (FEATURED_PRODUCT_IDS, in that order); falls back to the
 // cheapest-first priced list only if the curated fetch yields nothing.
-async function fetchFeatured(): Promise<EquipmentWithPrice[]> {
+async function fetchFeatured(side?: Side): Promise<EquipmentWithPrice[]> {
   try {
     const { data, error } = await supabase
       .from('catalog_products').select(BASE_SELECT)
       .eq('is_active', true)
-      .in('id', FEATURED_PRODUCT_IDS);
+      .in('id', featuredIds(side));
     if (!error && data && data.length > 0) {
-      const rank = new Map(FEATURED_PRODUCT_IDS.map((id, i) => [id, i]));
+      const rank = new Map(featuredIds(side).map((id, i) => [id, i]));
       return mapRows(data).sort((a, b) => (rank.get(a.id) ?? 99) - (rank.get(b.id) ?? 99));
     }
   } catch { /* fall through */ }
@@ -42,7 +46,7 @@ async function fetchFeatured(): Promise<EquipmentWithPrice[]> {
     const { data, error } = await supabase
       .from('catalog_products').select(BASE_SELECT)
       .eq('is_active', true)
-      .not('category', 'in', HIDDEN_FILTER)
+      .not('category', 'in', hiddenFilter(side))
       .order('sort_order', { ascending: true, nullsFirst: false })
       .limit(80);
     if (error || !data) return [];
@@ -50,24 +54,24 @@ async function fetchFeatured(): Promise<EquipmentWithPrice[]> {
   } catch { return []; }
 }
 
-async function fetchNew(): Promise<EquipmentWithPrice[]> {
+async function fetchNew(side?: Side): Promise<EquipmentWithPrice[]> {
   try {
     const { data, error } = await supabase
       .from('catalog_products').select(BASE_SELECT)
       .eq('is_active', true)
-      .not('category', 'in', HIDDEN_FILTER)
+      .not('category', 'in', hiddenFilter(side))
       .order('created_at', { ascending: false }).limit(12);
     if (error || !data) return [];
     return mapRows(data);
   } catch { return []; }
 }
 
-async function fetchSale(): Promise<EquipmentWithPrice[]> {
+async function fetchSale(side?: Side): Promise<EquipmentWithPrice[]> {
   try {
     const { data, error } = await supabase
       .from('catalog_products').select(BASE_SELECT)
       .eq('is_active', true)
-      .not('category', 'in', HIDDEN_FILTER)
+      .not('category', 'in', hiddenFilter(side))
       .limit(80);
     if (error || !data) return [];
     const withPrices = mapRows(data).filter((item) => item.price != null);
@@ -76,11 +80,11 @@ async function fetchSale(): Promise<EquipmentWithPrice[]> {
   } catch { return []; }
 }
 
-async function fetchProducts(tab: string): Promise<{ items: EquipmentWithPrice[]; showSaleBadge: boolean }> {
+async function fetchProducts(tab: string, side?: Side): Promise<{ items: EquipmentWithPrice[]; showSaleBadge: boolean }> {
   if (!CATALOG_LIVE) return { items: [], showSaleBadge: false };
-  if (tab === 'new')  return { items: await fetchNew(),      showSaleBadge: false };
-  if (tab === 'sale') return { items: await fetchSale(),     showSaleBadge: true  };
-  return                    { items: await fetchFeatured(),  showSaleBadge: false };
+  if (tab === 'new')  return { items: await fetchNew(side),      showSaleBadge: false };
+  if (tab === 'sale') return { items: await fetchSale(side),     showSaleBadge: true  };
+  return                    { items: await fetchFeatured(side),  showSaleBadge: false };
 }
 
 function SkeletonCard() {
@@ -96,7 +100,7 @@ function SkeletonCard() {
   );
 }
 
-export default function ProductTabs() {
+export default function ProductTabs({ side }: { side?: Side }) {
   const [activeTab, setActiveTab] = useState('featured');
   const [products, setProducts] = useState<EquipmentWithPrice[]>([]);
   const [showSaleBadge, setShowSaleBadge] = useState(false);
@@ -104,11 +108,11 @@ export default function ProductTabs() {
 
   useEffect(() => {
     setLoading(true);
-    fetchProducts(activeTab)
+    fetchProducts(activeTab, side)
       .then(({ items, showSaleBadge: badge }) => { setProducts(items); setShowSaleBadge(badge); })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [activeTab]);
+  }, [activeTab, side]);
 
   return (
     <section dir="rtl" className="py-16" style={{ background: '#ffffff' }}>

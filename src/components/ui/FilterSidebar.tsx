@@ -1,9 +1,13 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { NAV_CATEGORIES, CATALOG_MANUFACTURERS } from '@/lib/utils';
+import { CATALOG_MANUFACTURERS } from '@/lib/utils';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { type Side, navCategoriesFor, manufacturersFor } from '@/lib/side';
 
-export default function FilterSidebar() {
+/** `side` = the side whose menu and brands to list (null: the full lists). */
+export default function FilterSidebar({ side = null }: { side?: Side | null }) {
+  const categories = navCategoriesFor(side);
+  const manufacturers = side ? manufacturersFor(side) : CATALOG_MANUFACTURERS;
   const router = useRouter();
   const params = useSearchParams();
 
@@ -25,6 +29,7 @@ export default function FilterSidebar() {
   function clearAll() {
     const p = new URLSearchParams();
     if (currentSearch) p.set('q', currentSearch);
+    if (params.get('scope')) p.set('scope', params.get('scope')!);
     router.push(`/catalog?${p.toString()}`);
   }
 
@@ -64,7 +69,7 @@ export default function FilterSidebar() {
               כל הקטגוריות
             </button>
           </li>
-          {NAV_CATEGORIES.map(({ slug, label }) => (
+          {categories.map(({ slug, label }) => (
             <li key={slug}>
               <button
                 onClick={() => updateParam('category', slug)}
@@ -97,7 +102,7 @@ export default function FilterSidebar() {
               כל היצרנים
             </button>
           </li>
-          {CATALOG_MANUFACTURERS.map((s) => (
+          {manufacturers.map((s) => (
             <li key={s.value}>
               <button
                 onClick={() => updateParam('manufacturer', s.value)}
