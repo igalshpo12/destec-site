@@ -1,26 +1,32 @@
-import Link from 'next/link';
-import { SIDES, SIDE_HOME, SIDE_LABEL } from '@/lib/side';
+'use client';
+import { useRouter } from 'next/navigation';
+import { SIDES, SIDE_HOME, SIDE_LABEL, chooseSide } from '@/lib/side';
 
-/** דנטלי | רפואי — always visible, so a visitor can cross to the other side at any time. */
+/** דנטלי | רפואי — always on screen, so a visitor can cross to the other side at any time. */
 export default function SideSwitch({ onNavigate, className = '' }: { onNavigate?: () => void; className?: string }) {
+  const router = useRouter();
   return (
     <div
       role="group"
-      aria-label="בחירת תחום"
+      aria-label="החלפת תחום"
       data-testid="side-switch"
-      className={`inline-flex items-center gap-0.5 p-0.5 rounded-full ${className}`}
-      style={{ background: '#eef1f5', border: '1px solid #e2e7ee' }}
+      className={`inline-flex items-center gap-0.5 p-0.5 rounded-full flex-shrink-0 ${className}`}
+      style={{ background: '#eef1f5', border: '1px solid #dfe5ee' }}
     >
       {SIDES.map((side) => (
-        <Link
+        <button
           key={side}
-          href={SIDE_HOME[side]}
+          type="button"
           data-side-link={side}
-          onClick={onNavigate}
-          className="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors text-[#4a5568]"
+          onClick={() => {
+            chooseSide(side);
+            onNavigate?.();
+            router.push(SIDE_HOME[side]);
+          }}
+          className="cursor-pointer px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition-colors text-[#4a5568]"
         >
           {SIDE_LABEL[side]}
-        </Link>
+        </button>
       ))}
     </div>
   );

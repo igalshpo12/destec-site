@@ -233,3 +233,26 @@ html[data-side='medical'] [data-nav='dental'] { display: none !important; }
 /* The side switch: highlight the side you are on. */
 html[data-side='dental'] [data-side-link='dental'],
 html[data-side='medical'] [data-side-link='medical'] { background: #1a2b4a; color: #fff; }
+
+/* The gate: until a side is chosen it covers every page that needs one (SIDE_INIT / SideSync
+   set html[data-gate='on']). Hidden by default, so it never blocks a visitor without JS. */
+#side-gate { display: none; }
+html[data-gate='on'] #side-gate {
+  display: flex; align-items: center; position: fixed; inset: 0; z-index: 90;
+  overflow-y: auto; background: #f3f6fa;
+}
+html[data-gate='on'] body { overflow: hidden; }
+/* one thing at a time: the cookie notice and the accessibility button wait for the choice */
+html[data-gate='on'] [data-consent-banner], html[data-gate='on'] .a11y-widget { display: none !important; }
+
+/* Horizontal strips (category / brand chips, home rows): scroll inside, no scrollbar */
+.strip { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+.strip::-webkit-scrollbar { display: none; }
+.strip > * { flex-shrink: 0; scroll-snap-align: start; }
+
+/* A grid that becomes a swipeable strip on phones (home-page rows) */
+@media (max-width: 639px) {
+  .strip-mobile { display: flex !important; gap: 0.75rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; }
+  .strip-mobile::-webkit-scrollbar { display: none; }
+  .strip-mobile > * { flex: 0 0 78%; scroll-snap-align: start; }
+}

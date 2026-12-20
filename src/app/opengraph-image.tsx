@@ -56,7 +56,7 @@ export default function OpengraphImage() {
             Dental &amp; Medical Equipment
           </div>
           <div style={{ fontSize: 30, color: 'rgba(255,255,255,0.55)' }}>
-            NSK · W&amp;H · KaVo · Nouvag · Bien-Air · MK-dent
+            NSK · W&amp;H · KaVo · NOUVAG · Bien-Air · MK-dent
           </div>
         </div>
 

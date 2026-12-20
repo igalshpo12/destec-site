@@ -17,7 +17,7 @@ const DEVICES = [
   { icon: Wrench, name: 'זוויתנים 1:1, 1:5, 20:1', brands: 'כולל פייבר אופטי וראשי השתלות' },
   { icon: Cog, name: 'ידיות ישרות ומנועי אוויר', brands: 'כל היצרנים, חיבור 4 חורים / Midwest' },
   { icon: Zap, name: 'מיקרומוטורים חשמליים', brands: 'NSK · W&H · Bien-Air · Saeshin' },
-  { icon: Activity, name: 'מנועים כירורגיים ולהשתלות', brands: 'Nouvag · TCM 3000 · HighSurg — יבואן רשמי' },
+  { icon: Activity, name: 'מנועים כירורגיים ולהשתלות', brands: 'NOUVAG · TCM 3000 · HighSurg — יבואן רשמי' },
   { icon: Droplets, name: 'שאיבה, סקיילרים ואלקטרוכירורגיה', brands: 'Vacuson · סקיילרים אולטרסוניים · Surtron' },
 ];
 
@@ -38,7 +38,7 @@ const FACTS = [
 const FAQ = [
   { q: 'כמה זמן לוקח תיקון?', a: 'רוב הידיות חוזרות תוך ימים ספורים מרגע אישור הצעת המחיר. תיקונים שדורשים חלק מחו״ל מתואמים מראש.' },
   { q: 'יש עלות לאבחון?', a: 'האבחון כלול כשמאשרים את התיקון. אם בוחרים לא לתקן, נעדכן מראש על עלות הבדיקה וההובלה.' },
-  { q: 'מתקנים גם מותגים שאתם לא מייבאים?', a: 'כן. המעבדה מטפלת בכל היצרנים הנפוצים: NSK, W&H, KaVo, Bien-Air, Sirona ועוד. ל‑MK-dent, Jinme ו‑Nouvag יש לנו חלפים מקוריים במלאי כיבואן.' },
+  { q: 'מתקנים גם מותגים שאתם לא מייבאים?', a: 'כן. המעבדה מטפלת בכל היצרנים הנפוצים: NSK, W&H, KaVo, Bien-Air, Sirona ועוד. ל‑MK-dent, Jinme ו‑NOUVAG יש לנו חלפים מקוריים במלאי כיבואן.' },
   { q: 'מה כוללת האחריות?', a: 'אחריות על החלקים שהוחלפו ועל העבודה שבוצעה. פרטי האחריות מופיעים בדוח הבדיקה שמצורף לכל ידית.' },
   { q: 'אפשר לקבל ציוד חלופי לזמן התיקון?', a: 'במקרים רבים כן. ציינו זאת בקריאת השירות ונבדוק זמינות.' },
 ];
@@ -145,7 +145,7 @@ export default function RepairsPage() {
             ))}
           </ol>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-white/70">
-            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#1e90ff]" aria-hidden /> חלפים מקוריים MK-dent · Jinme · Nouvag מהמלאי</span>
+            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#1e90ff]" aria-hidden /> חלפים מקוריים MK-dent · Jinme · NOUVAG מהמלאי</span>
             <span className="inline-flex items-center gap-2"><FileCheck className="h-4 w-4 text-[#1e90ff]" aria-hidden /> דוח בדיקה לכל ידית</span>
             <span className="inline-flex items-center gap-2"><Microscope className="h-4 w-4 text-[#1e90ff]" aria-hidden /> אבחון תחת מיקרוסקופ</span>
           </div>

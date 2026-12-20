@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import XpedentShowcase, { XpedentMark } from '@/components/sections/XpedentShowcase';
 
 export const metadata: Metadata = {
-  title: 'Xpedent — חדש ב־DES',
+  title: 'XPEDENT — חדש ב־DES',
   description:
-    'מוצרי Xpedent חדשים ב־DES: אנדומוטורים MotoSync Pro ו־MotoSync MiNi, סקיילרים SHEL-P8 ו־SHEL-Y, סנדבלסטר CB-D ואבקות פרופי AIR-FLY.',
+    'מוצרי XPEDENT חדשים ב־DES: אנדומוטורים MotoSync Pro ו־MotoSync MiNi, סקיילרים SHEL-P8 ו־SHEL-Y, סנדבלסטר CB-D ואבקות פרופי AIR-FLY.',
   alternates: { canonical: 'https://destec.co.il/xpedent' },
 };
 
@@ -18,7 +18,7 @@ export default function XpedentPage() {
               חדש ב־DES
             </p>
             <h1 className="font-black" style={{ color: '#1a2b4a', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', lineHeight: 1.1 }}>
-              Xpedent מגיעה ל־DES
+              XPEDENT מגיעה ל־DES
             </h1>
             <p className="mt-3 text-base sm:text-lg max-w-xl" style={{ color: '#4a5568' }}>
               אנדו, סקיילינג, סנדבלסטינג ופרופילקסיס. לפרטים, זמינות והזמנות — דברו איתנו.

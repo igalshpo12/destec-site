@@ -110,8 +110,8 @@ export default function AboutSection() {
             <div className="space-y-4 text-gray-600 leading-relaxed text-sm lg:text-base">
               <p>
                 DES נוסדה ב-1998 על ידי מיכאל שפוליאנסקי ומתמחה ביבוא, שיווק ושירות של ציוד דנטלי
-                ורפואי מהמותגים המובילים בעולם: NSK, W&amp;H, KaVo, MK-dent, Nouvag, Bien-Air,
-                Anthogyr, Dentsply Sirona ו-JINME.
+                ורפואי מהמותגים המובילים בעולם: NSK, W&amp;H, KaVo, MK-dent, NOUVAG, Bien-Air,
+                Anthogyr, Dentsply Sirona ו-Jinme.
               </p>
               <p>
                 החברה מחזיקה ברישיון אמ&quot;ר ממשרד הבריאות ומוסמכת ISO 9001 — ערובה לאיכות
@@ -157,7 +157,7 @@ export default function AboutSection() {
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = '#1e90ff'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = '#0d1929'; }}
             >
-              צור קשר
+              צרו קשר
               <span style={{ transform: 'scaleX(-1)', display: 'inline-block' }}>→</span>
             </Link>
           </div>

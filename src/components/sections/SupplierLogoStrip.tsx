@@ -16,7 +16,7 @@ const SUPPLIERS: SupplierData[] = [
   { name: 'W&H',             flag: '\u{1F1E6}\u{1F1F9}', countryHe: 'אוסטריה',  accentColor: '#1e3a6e' },
   { name: 'KaVo',            flag: '\u{1F1E9}\u{1F1EA}', countryHe: 'גרמניה',   accentColor: '#005baa' },
   { name: 'MK-dent',         flag: '\u{1F1E9}\u{1F1EA}', countryHe: 'גרמניה',   accentColor: '#d35400' },
-  { name: 'Nouvag',          flag: '\u{1F1E8}\u{1F1ED}', countryHe: 'שוויץ',    accentColor: '#27ae60' },
+  { name: 'NOUVAG',          flag: '\u{1F1E8}\u{1F1ED}', countryHe: 'שוויץ',    accentColor: '#27ae60' },
   { name: 'Bien-Air',        flag: '\u{1F1E8}\u{1F1ED}', countryHe: 'שוויץ',    accentColor: '#2c3e50' },
   { name: 'Anthogyr',        flag: '\u{1F1EB}\u{1F1F7}', countryHe: 'צרפת',     accentColor: '#8e44ad' },
   { name: 'Dentsply Sirona', flag: '\u{1F1FA}\u{1F1F8}', countryHe: 'ארה״ב',   accentColor: '#00589b' },

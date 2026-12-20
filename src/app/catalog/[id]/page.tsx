@@ -4,7 +4,8 @@ import HomeLink from '@/components/layout/HomeLink';
 import { notFound } from 'next/navigation';
 import { supabase, EquipmentWithPrice } from '@/lib/supabase';
 import { formatPrice, CATEGORY_LABELS, CATALOG_LIVE } from '@/lib/utils';
-import { MessageCircle, ChevronLeft, ShieldCheck } from 'lucide-react';
+import { brandName, fixBrandSpelling, productTitle, productCodes } from '@/lib/brands';
+import { MessageCircle, ChevronLeft, ShieldCheck, BadgeCheck, Wrench, Truck } from 'lucide-react';
 import AddToCartButton from '@/components/cart/AddToCartButton';
 import AjaxFeatureGallery from '@/components/sections/AjaxFeatureGallery';
 import ProductDetails, { parseDescription } from '@/components/ui/ProductDetails';
@@ -46,10 +47,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!CATALOG_LIVE) return { title: 'מוצר' };
   const item = await fetchOne(id);
   if (!item) return { title: 'מוצר לא נמצא' };
-  const name = item.name_he || item.name_en || 'מוצר';
+  const name = productTitle(item) || 'מוצר';
   return {
     title: name,
-    description: (item.description_he || '').split('\n')[0] || `${name} — ${item.manufacturer || 'DES'} · מופץ בישראל על ידי DES.`,
+    description: fixBrandSpelling((item.description_he || '').split('\n')[0]) || `${name} — ${brandName(item.manufacturer) || 'DES'} · מיובא ומשווק בישראל על ידי DES.`,
   };
 }
 
@@ -70,15 +71,17 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const item = await fetchOne(id);
   if (!item) notFound();
 
-  const name = item.name_he || item.name_en || '';
-  const categoryLabel = item.category ? (CATEGORY_LABELS[item.category] || item.category) : null;
+  const name = productTitle(item);
+  const maker = brandName(item.manufacturer);
+  const { sku, model } = productCodes(item);
+  const categoryLabel = item.category ? fixBrandSpelling(CATEGORY_LABELS[item.category] || item.category) : null;
   const image =
     item.image_url ||
     (item.category && CATEGORIES_WITH_IMAGES.has(item.category)
       ? `/images/categories/${item.category}.jpg`
       : null);
 
-  const { intro, features, specs } = parseDescription(item.description_he);
+  const { intro, features, specs } = parseDescription(item.description_he ? fixBrandSpelling(item.description_he) : item.description_he);
 
   const hasWarranty =
     item.warranty_purchase_months || item.warranty_repair_months || item.warranty_manufacturer_months;
@@ -101,40 +104,37 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Image */}
         <div
-          className="relative aspect-square rounded-2xl overflow-hidden flex items-center justify-center"
-          style={{ background: '#f0f4f8', border: '1px solid #e8ecf0' }}
+          className="relative aspect-[4/3] lg:aspect-square rounded-2xl overflow-hidden flex items-center justify-center"
+          style={{ background: '#ffffff', border: '1px solid #e8ecf0' }}
         >
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={image} alt={name} className="w-full h-full object-contain p-6" />
           ) : (
-            <span className="text-gray-300 text-sm">אין תמונה זמינה</span>
-          )}
-          {item.manufacturer && (
-            <span
-              className="absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-full bg-white"
-              style={{ color: '#1a2b4a', border: '1px solid #e8ecf0', letterSpacing: '0.05em' }}
-            >
-              {item.manufacturer}
-            </span>
+            <span className="text-gray-400 text-sm">תמונה תתווסף בקרוב</span>
           )}
         </div>
 
         {/* Info */}
         <div className="flex flex-col">
-          {categoryLabel && (
-            <span className="text-xs font-semibold tracking-[0.15em] uppercase mb-2" style={{ color: '#1e90ff' }}>
+          {(maker || categoryLabel) && (
+            <p className="text-sm font-semibold mb-2" style={{ color: '#1e6fd0' }}>
+              {maker && <bdi dir="ltr">{maker}</bdi>}
+              {maker && categoryLabel && ' · '}
               {categoryLabel}
-            </span>
+            </p>
           )}
           <h1 className="text-2xl sm:text-3xl font-bold leading-tight mb-2" style={{ color: '#1a2b4a' }}>
             {name}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-400 mb-5" dir="ltr">
-            {item.item_number && <span className="font-mono">מק״ט {item.item_number}</span>}
-            {item.model && <span className="font-mono">{item.model}</span>}
-          </div>
+          {(sku || model) && (
+            <p className="text-sm text-gray-500 mb-5">
+              {sku && <>מק״ט <bdi dir="ltr" className="font-mono">{sku}</bdi></>}
+              {sku && model && ' · '}
+              {model && <>דגם <bdi dir="ltr" className="font-mono">{model}</bdi></>}
+            </p>
+          )}
 
           {intro && (
             <div className="text-gray-600 leading-relaxed mb-6 whitespace-pre-line">{intro}</div>
@@ -150,7 +150,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 <div className="text-xs text-gray-400 mt-1">כולל מע״מ</div>
               </>
             ) : (
-              <div className="text-gray-600 font-medium">לקבלת מחיר וזמינות — צרו קשר</div>
+              <div className="text-gray-700 font-medium">המחיר נמסר בהצעת מחיר. שלחו בקשה ונחזור אליכם עם מחיר וזמינות.</div>
             )}
           </div>
 
@@ -167,7 +167,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
               style={{ background: '#128c7e' }}
             >
               <MessageCircle className="w-5 h-5" />
-              שאל ב-WhatsApp
+              שאלה ב-WhatsApp
             </a>
           </div>
 
@@ -184,11 +184,21 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </div>
           )}
 
-          {item.manufacturer && (
-            <p className="text-xs text-gray-400 mt-5">
-              מיוצר ע״י {item.manufacturer} · מיובא ומופץ בישראל על ידי DES
-            </p>
-          )}
+          {/* What every purchase from DES comes with */}
+          <ul className="mt-5 space-y-2.5 text-sm text-gray-700">
+            <li className="flex items-start gap-2.5 [&>svg]:mt-0.5">
+              <BadgeCheck className="w-4 h-4 flex-shrink-0 text-[#1e6fd0]" aria-hidden="true" />
+              <span>{maker ? <>מוצר מקורי של <bdi dir="ltr">{maker}</bdi>, מיובא ומשווק בישראל על ידי DES</> : 'מיובא ומשווק בישראל על ידי DES'}</span>
+            </li>
+            <li className="flex items-start gap-2.5 [&>svg]:mt-0.5">
+              <Wrench className="w-4 h-4 flex-shrink-0 text-[#1e6fd0]" aria-hidden="true" />
+              <span>שירות ותיקונים במעבדת DES בבת ים</span>
+            </li>
+            <li className="flex items-start gap-2.5 [&>svg]:mt-0.5">
+              <Truck className="w-4 h-4 flex-shrink-0 text-[#1e6fd0]" aria-hidden="true" />
+              <span>משלוח חינם בהזמנה מעל ₪500</span>
+            </li>
+          </ul>
         </div>
       </div>
 

@@ -102,7 +102,7 @@ export const MEDICAL_FEATURED_PRODUCT_IDS: string[] = [
   '92af190d-7937-4d1a-9720-b3ee70a22a13', // NOUVAG LipoSurg
   '2a95b099-9147-41d3-9db8-587bd48cd769', // NOUVAG Dermotome
   'ef5fadf9-181c-4d50-b35a-dbb3e30cd0a6', // NOUVAG Craniotome
-  'aaed25e4-c7e8-40e8-83b5-485b732c36b9', // Nouvag ENT Shaver
+  'aaed25e4-c7e8-40e8-83b5-485b732c36b9', // NOUVAG ENT Shaver
   '24cd8c27-cf33-4693-b6f1-8d504cb4bbf1', // LED Surtron 400 HP
   '96e40e37-1593-469e-9836-e371dd992a9f', // NOUVAG Vacuson 60
   '38246388-395c-42af-b7cf-e84dbac56111', // NOUVAG MicroSaws
@@ -117,4 +117,15 @@ export const MEDICAL_FEATURED_PRODUCT_IDS: string[] = [
 export const SIDE_INIT = `(function(){try{var d=document.documentElement,p=location.pathname,s=null;
 if(p==='/dental'||p==='/medical'){s=p.slice(1);document.cookie='${SIDE_COOKIE}='+s+';path=/;max-age=31536000;samesite=lax';}
 else{var m=document.cookie.match(/(?:^|; )${SIDE_COOKIE}=(dental|medical)/);if(m)s=m[1];}
-if(s)d.setAttribute('data-side',s);}catch(e){}})();`;
+if(s)d.setAttribute('data-side',s);
+else if(p!=='/'&&!/^\\/(privacy|terms|accessibility|pay|checkout|auth|api)(\\/|$)/.test(p)&&!/bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent))d.setAttribute('data-gate','on');}catch(e){}})();`;
+
+/** Pages that work without a side: the entry page itself, legal pages and the payment flow. */
+export const GATE_EXEMPT = /^\/(privacy|terms|accessibility|pay|checkout|auth|api)(\/|$)/;
+
+/** Store a side (cookie + <html data-side>) and lift the gate. */
+export function chooseSide(side: Side) {
+  document.cookie = `${SIDE_COOKIE}=${side};path=/;max-age=31536000;samesite=lax`;
+  document.documentElement.setAttribute('data-side', side);
+  document.documentElement.removeAttribute('data-gate');
+}

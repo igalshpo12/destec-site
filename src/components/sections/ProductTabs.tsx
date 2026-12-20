@@ -157,13 +157,13 @@ export default function ProductTabs({ side }: { side?: Side }) {
         </div>
 
         {/* Product grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-5 max-sm:[&>*:nth-child(n+7)]:hidden">
           {loading
             ? Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)
             : products.length === 0
             ? (
               <div className="col-span-full text-center py-16" style={{ color: '#9ba3af' }}>
-                לא נמצאו מוצרים
+                אין כרגע מוצרים להצגה
               </div>
             )
             : products.map((item) => (

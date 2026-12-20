@@ -11,7 +11,7 @@ import { CATALOG_LIVE } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'ציוד רפואי',
-  description: 'DES רפואי — מנועי ניתוח ושאיבה כירורגית של Nouvag, אלקטרוכירורגיה Surtron של LED SpA וציוד לרפואה כללית.',
+  description: 'DES רפואי — מנועי ניתוח ושאיבה כירורגית של NOUVAG, אלקטרוכירורגיה Surtron של LED SpA וציוד לרפואה כללית.',
   alternates: { canonical: '/medical' },
 };
 

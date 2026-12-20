@@ -26,10 +26,10 @@ export default function AddToCartButton({ item, variant = 'compact', accent = '#
     if (variant === 'compact') {
       return (
         <Link href={href} onClick={(e) => e.stopPropagation()} data-testid="request-quote"
-          className={`relative z-[2] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold px-2.5 sm:px-3 py-2 transition-colors duration-150 ${className}`}
+          className={`relative z-[2] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold px-3 py-2.5 min-h-[40px] whitespace-nowrap transition-colors duration-150 ${className}`}
           style={{ background: '#fff7ed', color: '#9a3412', border: '1px solid #fed7aa' }}>
           <FileText className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">הצעת מחיר</span>
+          <span>הצעת מחיר</span>
         </Link>
       );
     }
@@ -70,7 +70,7 @@ export default function AddToCartButton({ item, variant = 'compact', accent = '#
         aria-label={`הוסף לעגלה: ${name}`}
         title="הוסף לעגלה"
         data-testid="add-to-cart"
-        className={`relative z-[2] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold px-2.5 sm:px-3 py-2 transition-colors duration-150 ${className}`}
+        className={`relative z-[2] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold px-3 py-2.5 min-h-[40px] whitespace-nowrap transition-colors duration-150 ${className}`}
         style={{
           background: done ? '#16a34a' : '#eaf4ff',
           color: done ? '#fff' : '#1a2b4a',
@@ -92,7 +92,7 @@ export default function AddToCartButton({ item, variant = 'compact', accent = '#
         }}
       >
         {done ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
-        <span className="hidden sm:inline">{done ? 'נוסף' : 'לעגלה'}</span>
+        <span>{done ? 'נוסף' : 'לעגלה'}</span>
       </button>
     );
   }

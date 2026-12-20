@@ -9,18 +9,19 @@ export default function AnnouncementBar() {
   return (
     <div
       dir="rtl"
-      className="relative flex items-center justify-center py-2.5 px-4 text-sm"
+      className="relative flex items-center justify-center py-2 px-10 text-xs sm:text-sm"
       style={{
         background: '#1e90ff',
         color: '#fff',
       }}
     >
-      <span className="font-medium">
-        משלוחים חינם ברכישה מעל ₪500 &nbsp;·&nbsp; יבואן מורשה ומפיץ רשמי &nbsp;·&nbsp; שירות ותיקונים &nbsp;·&nbsp; ISO 9001
+      <span className="font-medium truncate">
+        משלוח חינם בהזמנה מעל ₪500
+        <span className="hidden sm:inline"> &nbsp;·&nbsp; יבואן מורשה ומפיץ רשמי &nbsp;·&nbsp; מעבדת שירות ותיקונים &nbsp;·&nbsp; ISO 9001</span>
       </span>
       <button
         onClick={() => setVisible(false)}
-        aria-label="סגור הודעה"
+        aria-label="סגירת ההודעה"
         className="absolute left-4 top-1/2 -translate-y-1/2 transition-opacity hover:opacity-60"
         style={{ color: '#fff' }}
       >

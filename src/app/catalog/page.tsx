@@ -1,18 +1,17 @@
-import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { supabase, EquipmentWithPrice, inferCategory } from '@/lib/supabase';
 import ProductCard from '@/components/ui/ProductCard';
-import FilterSidebar from '@/components/ui/FilterSidebar';
-import MobileFilters from '@/components/ui/MobileFilters';
-import { Search, Loader2, Package, MessageCircle } from 'lucide-react';
-import { HIDDEN_CATEGORIES, CATALOG_LIVE, findCatalogCategory } from '@/lib/utils';
-import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, categoryOfOtherSide, manufacturerOnlySide, otherSide } from '@/lib/side';
+import ChipRow, { type Chip } from '@/components/ui/CatalogChips';
+import { brandColor, brandName } from '@/lib/brands';
+import { Search, Package, MessageCircle } from 'lucide-react';
+import { HIDDEN_CATEGORIES, CATALOG_LIVE, CATALOG_MANUFACTURERS, findCatalogCategory } from '@/lib/utils';
+import { type Side, SIDE_COOKIE, SIDE_LABEL, parseSide, categoriesHiddenOn, categoryOfOtherSide, manufacturerOnlySide, otherSide, navCategoriesFor, manufacturersFor } from '@/lib/side';
 
 export const metadata: Metadata = {
   title: 'קטלוג מוצרים',
-  description: 'קטלוג ציוד דנטלי ורפואי של DES מהמותגים המובילים — NSK, W&H, KaVo, MK-dent, Nouvag ועוד.',
+  description: 'קטלוג ציוד דנטלי ורפואי של DES מהמותגים המובילים — NSK, W&H, KaVo, MK-dent, NOUVAG ועוד.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -150,10 +149,10 @@ function CatalogContent({ items, total, page, q, category, manufacturer, scope, 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
         <div>
           <h1 className="text-xl font-bold text-[#1a2b4a]">
-            {catLabel || manufacturer || (q ? `תוצאות: "${q}"` : side ? `קטלוג ${SIDE_LABEL[side]}` : 'כל הקטלוג')}
+            {catLabel || brandName(manufacturer) || (q ? `תוצאות: "${q}"` : side ? `קטלוג ${SIDE_LABEL[side]}` : 'כל הקטלוג')}
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">
-            {total.toLocaleString('he-IL')} מוצרים נמצאו
+            {total === 1 ? 'מוצר אחד' : `${total.toLocaleString('he-IL')} מוצרים`}
           </p>
         </div>
         {/* Which slice is on screen, and the way out of it */}
@@ -161,13 +160,13 @@ function CatalogContent({ items, total, page, q, category, manufacturer, scope, 
           <p className="text-sm text-gray-500" data-testid="catalog-scope">
             {side ? (
               <>
-                מוצג ציוד {SIDE_LABEL[side]} ·{' '}
-                <a href={scopeHref('all')} className="font-semibold text-[#1e90ff] hover:underline">לכל הקטלוג</a>
+                מוצג ציוד {SIDE_LABEL[side]} בלבד ·{' '}
+                <a href={scopeHref('all')} className="font-semibold text-[#1e6fd0] hover:underline">הצגת כל הקטלוג</a>
               </>
             ) : (
               <>
                 מוצג כל הקטלוג ·{' '}
-                <a href={scopeHref('')} className="font-semibold text-[#1e90ff] hover:underline">רק ציוד {SIDE_LABEL[cookieSide]}</a>
+                <a href={scopeHref('')} className="font-semibold text-[#1e6fd0] hover:underline">הצגת ציוד {SIDE_LABEL[cookieSide]} בלבד</a>
               </>
             )}
           </p>
@@ -178,11 +177,11 @@ function CatalogContent({ items, total, page, q, category, manufacturer, scope, 
       {items.length === 0 ? (
         <div className="text-center py-24 text-gray-400">
           <Search className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-lg font-medium">לא נמצאו מוצרים</p>
-          <p className="text-sm mt-1">נסה לשנות את הסינון או מילות החיפוש</p>
+          <p className="text-lg font-medium text-gray-600">לא מצאנו מוצרים מתאימים</p>
+          <p className="text-sm mt-1 text-gray-500">נסו מילת חיפוש אחרת, או הסירו את הסינון.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {items.map((item) => (
             <ProductCard key={item.id} item={item} />
           ))}
@@ -245,7 +244,7 @@ function CatalogComingSoon() {
         הקטלוג המקוון שלנו בהקמה
       </h1>
       <p className="text-gray-500 leading-relaxed max-w-xl mx-auto mb-8">
-        מגוון רחב של ציוד דנטלי ורפואי מהמותגים המובילים — NSK, W&amp;H, KaVo, Nouvag, Bien-Air ועוד.
+        מגוון רחב של ציוד דנטלי ורפואי מהמותגים המובילים — NSK, W&amp;H, KaVo, NOUVAG, Bien-Air ועוד.
         לקבלת מחירון, בדיקת זמינות והזמנה — צרו קשר ונחזור אליכם במהירות.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -264,7 +263,7 @@ function CatalogComingSoon() {
           className="inline-flex items-center justify-center gap-2 font-semibold px-6 py-3.5 rounded-xl transition-all hover:-translate-y-0.5"
           style={{ background: '#1a2b4a', color: '#fff' }}
         >
-          צור קשר
+          צרו קשר
         </Link>
       </div>
     </div>
@@ -295,45 +294,37 @@ export default async function CatalogPage({ searchParams }: PageProps) {
   const side = groupSide ?? (scope === 'all' || explicit ? null : cookieSide);
   // The filter lists the menu of the side the visitor is on, unless they asked for everything.
   const filterSide = scope === 'all' ? null : (groupSide ?? cookieSide);
+  const chipHref = (patch: { category?: string; manufacturer?: string }) => {
+    const next = { q, category: groupSide ? '' : category, manufacturer, scope, ...patch };
+    const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v)).toString();
+    return qs ? `/catalog?${qs}` : '/catalog';
+  };
+  const categoryChips: Chip[] = [
+    { key: '', label: 'הכל', href: chipHref({ category: '' }), active: !category || groupSide !== null },
+    ...navCategoriesFor(filterSide).map((c) => ({ key: c.slug, label: c.label, href: chipHref({ category: c.slug }), active: category === c.slug })),
+  ];
+  const brandChips: Chip[] = [
+    { key: '', label: 'הכל', href: chipHref({ manufacturer: '' }), active: !manufacturer },
+    ...(filterSide ? manufacturersFor(filterSide) : CATALOG_MANUFACTURERS).map((m) => ({
+      key: m.value,
+      label: brandName(m.value),
+      href: chipHref({ manufacturer: m.value }),
+      active: manufacturer === m.value,
+      dot: brandColor(m.value).accent,
+    })),
+  ];
 
   const { items, total } = await fetchCatalogProducts({ q, category, manufacturer, page, side });
 
   return (
     <div dir="rtl" className="max-w-7xl mx-auto px-4 py-8">
-      {/* Search bar — mobile */}
-      <form action="/catalog" method="get" className="mb-6 sm:hidden">
-        <div className="relative">
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="חיפוש מוצרים..."
-            dir="rtl"
-            className="w-full border border-gray-200 rounded-xl py-3 pr-4 pl-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e90ff]"
-          />
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        </div>
-      </form>
-
-      {/* Filters — phones & tablets: a collapsible panel above the grid, never a column beside it */}
-      <div className="lg:hidden mb-5">
-        <Suspense fallback={null}>
-          <MobileFilters side={filterSide} />
-        </Suspense>
+      {/* Filters: two swipeable rows — categories, then brands. The products run below, top to bottom. */}
+      <div className="flex flex-col gap-1.5 mb-5">
+        <ChipRow label="קטגוריה" chips={categoryChips} />
+        <ChipRow label="יצרן" chips={brandChips} />
       </div>
 
-      <div className="flex gap-6">
-        {/* Sidebar */}
-        <div className="hidden lg:block w-56 flex-shrink-0">
-          <Suspense fallback={
-            <div className="bg-white rounded-2xl border border-gray-100 h-96 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-gray-300" />
-            </div>
-          }>
-            <FilterSidebar side={filterSide} />
-          </Suspense>
-        </div>
-
+      <div>
         {/* Main content */}
         <CatalogContent
           items={items}

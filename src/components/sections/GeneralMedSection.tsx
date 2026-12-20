@@ -10,10 +10,10 @@ const CARDS = [
       </svg>
     ),
     title: 'ציוד כירורגי',
-    body: 'מנועי ניתוח Nouvag ו-NSK לפרוצדורות מדויקות — הספק גבוה, רעש מינימלי, אמינות קלינית.',
-    tag: 'Nouvag · NSK',
-    // same product photo the "מערכות מובחרות" section uses for Nouvag surgical motors
-    photo: { src: '/products/cutouts/tcm-3000bl.webp', w: 1585, h: 348, name: 'Nouvag TCM 3000 BL' },
+    body: 'מנועי ניתוח NOUVAG ו-NSK לפרוצדורות מדויקות — הספק גבוה, רעש מינימלי, אמינות קלינית.',
+    tag: 'NOUVAG · NSK',
+    // same product photo the "מערכות מובחרות" section uses for NOUVAG surgical motors
+    photo: { src: '/products/cutouts/tcm-3000bl.webp', w: 1585, h: 348, name: 'NOUVAG TCM 3000 BL' },
   },
   {
     icon: (
@@ -36,7 +36,7 @@ const CARDS = [
     ),
     title: 'ציוד אורטופדי',
     body: 'מקדחים ומנועים לכירורגיה אורטופדית — מומנט גבוה, שליטה מדויקת, הסמכות CE.',
-    tag: 'NSK · Nouvag',
+    tag: 'NSK · NOUVAG',
     // no bundled photo of an orthopedic drill or motor — stays icon-only until one is supplied
     photo: null,
   },
@@ -122,13 +122,13 @@ export default function GeneralMedSection() {
               lineHeight: 1.65,
             }}
           >
-            ציוד כירורגי ורפואי מהמותגים המובילים — כולל Nouvag, NSK ו-SURTRON,
+            ציוד כירורגי ורפואי מהמותגים המובילים — כולל NOUVAG, NSK ו-SURTRON,
             מוסמך CE ובתוקף רישיון אמ&quot;ר ממשרד הבריאות.
           </p>
         </div>
 
         {/* Three feature cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
+        <div className="strip-mobile grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
           {CARDS.map((card) => (
             <div
               key={card.title}

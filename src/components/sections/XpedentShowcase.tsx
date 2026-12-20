@@ -3,7 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import { XpedentLoop, Xpedent360 } from './XpedentMotion';
 
 /**
- * Xpedent product showcase — an ads-style presentation, not catalogue rows.
+ * XPEDENT product showcase — an ads-style presentation, not catalogue rows.
  * public/xpedent/<slug>.mp4 are silent, text-free loops (product sits in the right half
  * of a 16:9 frame) with <slug>.webp as the matching poster; every word is live text. No prices, no specs, no cart:
  * copy is limited to the model name, its category and a short headline.
@@ -31,13 +31,13 @@ export const XPEDENT_PRODUCTS: XpedentProduct[] = [
 ];
 
 const wa = (name: string) =>
-  'https://wa.me/972548818681?text=' + encodeURIComponent(`שלום, אשמח לקבל פרטים על ${name} של Xpedent`);
+  'https://wa.me/972548818681?text=' + encodeURIComponent(`שלום, אשמח לקבל פרטים על ${name} של XPEDENT`);
 
 export function XpedentMark({ className = '', color = '#5b6170' }: { className?: string; color?: string }) {
   return (
     <span
       role="img"
-      aria-label="Xpedent"
+      aria-label="XPEDENT"
       className={`inline-block ${className}`}
       style={{
         aspectRatio: '509 / 284',
@@ -110,7 +110,7 @@ export default function XpedentShowcase() {
           <div className="hidden md:block relative" style={{ aspectRatio: '2.15 / 1' }}>
             <XpedentLoop
               slug={p.slug}
-              alt={`${p.name} של Xpedent — ${p.cat}`}
+              alt={`${p.name} של XPEDENT — ${p.cat}`}
               eager={i === 0}
               className="absolute inset-y-0 right-0 h-full w-auto max-w-none"
               style={{
@@ -130,7 +130,7 @@ export default function XpedentShowcase() {
             <div className="relative" style={{ aspectRatio: '4 / 3' }}>
               <XpedentLoop
                 slug={p.slug}
-                alt={`${p.name} של Xpedent — ${p.cat}`}
+                alt={`${p.name} של XPEDENT — ${p.cat}`}
                 eager={i === 0}
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: '100% 50%' }}
