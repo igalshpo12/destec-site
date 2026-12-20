@@ -226,6 +226,7 @@ html.a11y-big-cursor * {
    data-side-only="dental|medical" disappears on the other side. */
 html[data-side='medical'] [data-side-only='dental'],
 html[data-side='dental'] [data-side-only='medical'] { display: none !important; }
+html[data-side] [data-side-only='none'] { display: none !important; }
 /* Each side has its own category menu: data-nav="dental" is the main one (also shown before a
    side is chosen), data-nav="medical" replaces it on the medical side. */
 html:not([data-side='medical']) [data-nav='medical'],

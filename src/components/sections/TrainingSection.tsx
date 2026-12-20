@@ -6,7 +6,7 @@ export default function TrainingSection() {
     <section
       dir="rtl"
       className="relative overflow-hidden py-16 lg:py-24"
-      style={{ background: '#0d1929 url(/images/training-bg.webp) center/cover no-repeat' }}
+      style={{ background: 'linear-gradient(135deg, #13233f 0%, #0d1929 100%)' }}
       aria-label="הדרכות תחזוקת ציוד"
     >
       {/* Legibility overlay — keeps the text side near-solid navy */}

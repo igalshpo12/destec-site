@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Wrench, Clock, ShieldCheck } from 'lucide-react';
 
 /* ─── Metric card ─────────────────────────────────────────────────────────── */
@@ -107,23 +106,6 @@ export default function WorkshopSection() {
             </div>
 
             {/* Workshop still — small companion card */}
-            <div
-              className="absolute -bottom-8 left-2 hidden sm:block w-[38%] rounded-2xl overflow-hidden"
-              style={{
-                aspectRatio: '4/3',
-                border: '1px solid rgba(94,178,255,0.35)',
-                boxShadow: '0 18px 44px -14px rgba(0,0,0,0.8)',
-                transform: 'rotate(-2deg)',
-              }}
-            >
-              <Image
-                src="/images/workshop-bench.webp"
-                alt="שולחן עבודה במעבדת השירות — טורבינה מפורקת וכלי דיוק"
-                fill
-                className="object-cover"
-                sizes="240px"
-              />
-            </div>
           </div>
 
           {/* ── Content column ── */}

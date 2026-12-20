@@ -18,14 +18,15 @@ type Brand = {
 
 const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
 
+// Every picture here is the manufacturer's own product photo with its plain backdrop removed
+// (scripts/cutout.mjs) — nothing is rendered or re-lit.
 const BRANDS: Brand[] = [
   { name: 'Jinme', kicker: 'Handpieces', sub: 'טורבינות, זוויתנים, מנועים', href: '/catalog?manufacturer=JINME',
-    // jinme-15-dark.jpg with its backdrop and floor reflection removed (scripts/studio-cutout-jinme.mjs)
-    img: '/studio/jinme-15-cutout.webp', w: 303, h: 1075, box: WHOLE, cutout: true },
+    img: '/real/jinme-ca15l.webp', w: 268, h: 976, box: WHOLE, cutout: true },
   { name: 'NOUVAG', kicker: 'Surgery', sub: 'מנועים כירורגיים, שאיבה, ליפו', href: '/catalog?manufacturer=NOUVAG',
-    img: '/studio/vacuson-dark.webp', w: 3200, h: 1792, box: { x: 0.185, y: 0.06, w: 0.385, h: 0.86 } },
+    img: '/products/cutouts/vacuson-60.webp', w: 526, h: 525, box: WHOLE, cutout: true },
   { name: 'LED SpA', kicker: 'Electrosurgery', sub: 'יחידות Surtron', href: '/catalog?manufacturer=SPA%20LED',
-    img: '/studio/surtron-dark.webp', w: 3200, h: 1792, box: { x: 0.04, y: 0.285, w: 0.68, h: 0.44 } },
+    img: '/products/cutouts/surtron-300hp.webp', w: 589, h: 202, box: WHOLE, cutout: true },
   { name: 'MK-dent', kicker: 'Turbines', sub: 'Prime, Classic, Eco Line', href: '/catalog?manufacturer=MK-DENT',
     // frame 03 of the 360° viewer set (upright, logo facing, not mirrored) without its
     // ground-shadow disc (scripts/studio-cutout-mkdent.mjs)
@@ -102,21 +103,13 @@ export default function BrandShowcase() {
 
       {/* family band */}
       <section className="relative bg-[#05080f] overflow-hidden">
-        <div className="relative z-10 flex flex-col items-start text-right md:items-center md:text-center gap-3.5 px-5 pt-[clamp(56px,8vw,110px)] pb-6 md:pb-0 md:-mb-[6vw]">
+        <div className="relative z-10 flex flex-col items-start text-right md:items-center md:text-center gap-3.5 px-5 py-[clamp(56px,8vw,110px)]">
           <div className="text-[12.5px] font-medium tracking-[0.2em] uppercase text-[#b7c3dd]">ידיות מכל היצרנים · מעבדה אחת</div>
           <h2 className="font-black text-[clamp(28px,4.2vw,54px)] leading-[1.05] tracking-[-0.02em] text-balance">
             כל ידית שיוצאת מכאן נבדקה בלחץ, בסל״ד וברעש.
           </h2>
           <p className="text-lg text-[#c3cce0] max-w-[40em]">Jinme, MK-dent ו‑NOUVAG. תיקון, כיול וחלקים מקוריים, בישראל.</p>
         </div>
-        <Image
-          src="/studio/family.jpg"
-          alt="ידיות של Jinme, MK-dent ו-NOUVAG"
-          width={2400}
-          height={1018}
-          sizes="100vw"
-          className="w-full h-auto min-h-[320px] md:min-h-[420px] object-cover object-[50%_70%]"
-        />
       </section>
 
     </div>

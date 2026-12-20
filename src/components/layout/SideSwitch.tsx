@@ -23,7 +23,7 @@ export default function SideSwitch({ onNavigate, className = '' }: { onNavigate?
             onNavigate?.();
             router.push(SIDE_HOME[side]);
           }}
-          className="cursor-pointer px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition-colors text-[#4a5568]"
+          className="cursor-pointer px-4 py-2 lg:px-3 lg:py-1.5 rounded-full text-[13px] lg:text-xs font-bold whitespace-nowrap transition-colors text-[#4a5568]"
         >
           {SIDE_LABEL[side]}
         </button>

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { supabase, EquipmentWithPrice } from '@/lib/supabase';
 import { formatPrice, CATEGORY_LABELS, CATALOG_LIVE } from '@/lib/utils';
 import { brandName, fixBrandSpelling, productTitle, productCodes } from '@/lib/brands';
-import { MessageCircle, ChevronLeft, ShieldCheck, BadgeCheck, Wrench, Truck } from 'lucide-react';
+import { MessageCircle, ChevronLeft, ShieldCheck, BadgeCheck, Wrench, Truck, FileText } from 'lucide-react';
 import AddToCartButton from '@/components/cart/AddToCartButton';
 import AjaxFeatureGallery from '@/components/sections/AjaxFeatureGallery';
 import ProductDetails, { parseDescription } from '@/components/ui/ProductDetails';
@@ -15,11 +15,6 @@ export const dynamic = 'force-dynamic';
 interface PageProps {
   params: Promise<{ id: string }>;
 }
-
-const CATEGORIES_WITH_IMAGES = new Set([
-  'turbines', 'angles', 'handpieces', 'drills', 'motors',
-  'sterilization', 'electrosurgery', 'surgery',
-]);
 
 async function fetchOne(id: string): Promise<EquipmentWithPrice | null> {
   const { data, error } = await supabase
@@ -75,11 +70,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const maker = brandName(item.manufacturer);
   const { sku, model } = productCodes(item);
   const categoryLabel = item.category ? fixBrandSpelling(CATEGORY_LABELS[item.category] || item.category) : null;
-  const image =
-    item.image_url ||
-    (item.category && CATEGORIES_WITH_IMAGES.has(item.category)
-      ? `/images/categories/${item.category}.jpg`
-      : null);
+  const image = item.image_url || null;
 
   const { intro, features, specs } = parseDescription(item.description_he ? fixBrandSpelling(item.description_he) : item.description_he);
 
@@ -204,6 +195,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
       <ProductDetails features={features} specs={specs} />
       {item.manufacturer === 'AJAX' && <AjaxFeatureGallery model={item.model} />}
+      {item.item_number === 'AJAX-AJ25' && (
+        <p className="mt-6 text-sm">
+          <a href="/ajax/aj25/AJAX-AJ25-brochure.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-[#1e6fd0] underline underline-offset-2">
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            קטלוג היצרן ל-AJ25 (PDF, באנגלית)
+          </a>
+        </p>
+      )}
     </div>
   );
 }
