@@ -70,7 +70,7 @@ export default function FeaturedSystems() {
               style={{
                 borderRadius: '16px',
                 boxShadow: '0 4px 24px rgba(0,0,0,0.15)',
-                background: '#12203a url(/images/brand-plate-navy.webp) center/cover no-repeat',
+                background: 'linear-gradient(135deg, #16284a 0%, #0e1a30 100%)',
               }}
             >
               {/* Legibility overlay — darker on the text (right) side */}

@@ -10,8 +10,9 @@ import { NAV_CATEGORIES, MEDICAL_NAV_CATEGORIES, CATALOG_GROUPS } from '@/lib/ut
 // have nothing for a side are hidden there too (data-side-only + the rule in globals.css).
 const CATALOG_ENTRY_LINKS: { href: string; label: string; only?: string; nav?: string }[] = [
   { href: '/catalog', label: 'כל המוצרים' },
-  // on the medical side "כל המוצרים" already is the medical catalogue, so both group links go
-  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: g.slug === 'dental' ? 'dental' : undefined, nav: 'dental' })),
+  // once a side is chosen "כל המוצרים" is that side's catalogue and the switch crosses over,
+  // so the two group links only show before a choice (data-side-only="none")
+  ...CATALOG_GROUPS.map((g) => ({ href: g.href, label: g.label, only: 'none', nav: 'dental' })),
 ];
 // Both menus are rendered; globals.css shows the one for the visitor's side (data-nav).
 const MENU_CATEGORIES = [
@@ -216,8 +217,9 @@ export default function Header() {
         style={{ borderTop: '1px solid #e8ecf0' }}
         aria-label="קטגוריות"
       >
-        <div className="max-w-7xl mx-auto px-4 lg:px-8">
-          <ul className="flex items-center justify-center flex-wrap">
+        {/* one row, always: when the items do not fit, the row scrolls sideways instead of wrapping */}
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-6">
+          <ul className="strip !gap-0 items-center min-[1360px]:justify-center">
             <li className="ml-3">
               <SideSwitch />
             </li>
@@ -230,7 +232,7 @@ export default function Header() {
               >
                 <Link
                   href={l.href}
-                  className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
+                  className="block text-sm px-2.5 py-3 whitespace-nowrap transition-all duration-150 relative group"
                   style={{ color: '#1a2b4a', fontWeight: 700 }}
                 >
                   {l.label}
@@ -245,7 +247,7 @@ export default function Header() {
               <li key={cat.slug} data-nav={cat.nav}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
-                  className="block text-sm px-3 py-3 whitespace-nowrap transition-all duration-150 relative group"
+                  className="block text-sm px-2.5 py-3 whitespace-nowrap transition-all duration-150 relative group"
                   style={{ color: '#4a5568', fontWeight: 500 }}
                   onMouseEnter={(e) => {
                     const el = e.currentTarget as HTMLElement;
@@ -268,7 +270,7 @@ export default function Header() {
             <li className="hidden xl:block mr-2 pr-2" style={{ borderRight: '1px solid #e8ecf0' }}>
               <Link
                 href="/repairs"
-                className="flex items-center gap-1.5 text-sm px-3 py-3 whitespace-nowrap transition-colors duration-150 relative group"
+                className="flex items-center gap-1.5 text-sm px-2.5 py-3 whitespace-nowrap transition-colors duration-150 relative group"
                 style={{ color: '#1e90ff', fontWeight: 600 }}
               >
                 <Wrench className="w-4 h-4 flex-shrink-0" />

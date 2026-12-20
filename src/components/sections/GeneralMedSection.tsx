@@ -50,23 +50,7 @@ export default function GeneralMedSection() {
       aria-label="גם ברפואה כללית"
       style={{ background: '#0a1120' }}
     >
-      {/* Background image with heavy dark overlay */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/categories/surgery.jpg"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center',
-          opacity: 0.18,
-          zIndex: 0,
-        }}
-      />
+
 
       {/* Dark overlay — ensures readability */}
       <div

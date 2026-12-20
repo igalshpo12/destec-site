@@ -47,7 +47,7 @@ const ALL_SLIDES: Slide[] = [
     key: 'nouvag',
     sides: ['medical'],
     tab: 'NOUVAG',
-    img: '/studio/vacuson-dark.webp',
+    img: '/real/nouvag-vacuson-60.webp',
     alt: 'NOUVAG Vacuson 60 LP',
     kicker: 'NOUVAG · שוויץ',
     title: ['Vacuson 60 LP.', 'שאיבה כירורגית, מתחת ל‑55 dB.'],
@@ -60,7 +60,7 @@ const ALL_SLIDES: Slide[] = [
     key: 'surtron',
     sides: ['dental', 'medical'],
     tab: 'LED SpA',
-    img: '/studio/surtron-dark.webp',
+    img: '/real/led-surtron-300hp.webp',
     alt: 'LED Surtron 300 HP',
     kicker: 'LED SpA · איטליה',
     title: ['Surtron 300 HP.', 'חיתוך, קרישה ובייפולר.'],
@@ -97,7 +97,7 @@ export default function StudioHero({ side }: { side?: Side }) {
       {SLIDES.map((sl, k) => (
         <div
           key={sl.key}
-          className={`${s.slide} ${k === i ? s.on : ''} ${sl.shrink ? s.shrink : ''} ${sl.video ? s.video : ''}`}
+          className={`${s.slide} ${k === i ? s.on : ''} ${sl.video ? s.video : s.photo}`}
           aria-hidden={k !== i}
         >
           <div className={`${s.pic} absolute inset-0 max-[860px]:relative`}>
@@ -128,7 +128,7 @@ export default function StudioHero({ side }: { side?: Side }) {
           </div>
           <div className={s.copy}>
             <div className="mx-auto w-full max-w-[1280px] px-5 flex flex-col items-start gap-5">
-              <div className="text-[12.5px] font-medium tracking-[0.2em] uppercase text-[#b7c3dd]">{sl.kicker}</div>
+              <div className="text-[12.5px] font-medium tracking-[0.2em] text-[#b7c3dd]">{sl.kicker}</div>
               {k === 0 ? (
                 <h1 className={s.title}>{sl.title[0]}<br />{sl.title[1]}</h1>
               ) : (
