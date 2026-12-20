@@ -66,10 +66,10 @@ function pickFour(rows: Row[]): Row[] {
   return out;
 }
 
-/** Per-side colours: blue for dental, teal for medical — the two sides must not look alike. */
+/** Per-side colours, both from the DES palette: the logo blue for dental, the DES navy for medical. */
 const THEME: Record<Side, { side: string; sideDark: string; soft: string; band: string; name: string }> = {
-  dental: { side: '#1877e6', sideDark: '#0f5fc0', soft: '#eaf3ff', band: '#1a2b4a', name: 'דנטלי' },
-  medical: { side: '#0b7f74', sideDark: '#07645b', soft: '#e6f5f2', band: '#0c3f3b', name: 'רפואי' },
+  dental: { side: '#1e90ff', sideDark: '#1273d6', soft: '#eaf3ff', band: '#1a2b4a', name: 'דנטלי' },
+  medical: { side: '#1a2b4a', sideDark: '#1a2b4a', soft: '#e9edf4', band: '#1a2b4a', name: 'רפואי' },
 };
 
 /**
