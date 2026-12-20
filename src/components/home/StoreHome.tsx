@@ -1,15 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ShieldCheck, Truck, Wrench, BadgeCheck } from 'lucide-react';
+import { Search, ArrowLeft, ShieldCheck, Truck, Wrench, BadgeCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { HIDDEN_CATEGORIES, FEATURED_PRODUCT_IDS, formatPrice } from '@/lib/utils';
 import { type Side, categoriesHiddenOn, navCategoriesFor, manufacturersFor, MEDICAL_FEATURED_PRODUCT_IDS } from '@/lib/side';
-import { brandName, brandColor, productTitle } from '@/lib/brands';
+import { brandName, productTitle } from '@/lib/brands';
 import { isHeavyImage } from '@/lib/heavyImages';
-import HomeBanner from './HomeBanner';
 
 /**
- * Store-style home page: banner, category cards (four products each), product rows, brands.
+ * Home page: hero with search, the brands we represent, category tiles, product rows.
  * Everything below the banner comes from the catalogue, so a card can never show a product
  * that is not for sale, and every picture is the product's own photo.
  */
@@ -65,60 +64,139 @@ function pickFour(rows: Row[]): Row[] {
   return out;
 }
 
-function Photo({ p, sizes, className = '' }: { p: Row; sizes: string; className?: string }) {
+const HERO: Record<Side, {
+  eyebrow: string; title: string; text: string; placeholder: string;
+  img: { src: string; alt: string; position?: string; zoom?: number };
+  caption: { label: string; sub: string; href: string };
+  quick: { label: string; href: string }[];
+}> = {
+  dental: {
+    eyebrow: 'DES · יבואן ומפיץ מורשה מאז 1998',
+    title: 'ציוד דנטלי, שירות ומעבדה במקום אחד',
+    text: 'יחידות טיפול, טורבינות, זוויתנים ומקדחים, עם מעבדת תיקונים משלנו בבת ים.',
+    placeholder: 'חיפוש מוצר, דגם או מק״ט',
+    img: { src: '/real/ajax-clinic.webp', alt: 'רופא וסייעת מטפלים במטופל על יחידת טיפול AJAX', position: '50% 30%' },
+    caption: { label: 'AJAX AJ25', sub: 'יחידת טיפול דנטלית', href: '/catalog/a8d32c03-6f00-4e7d-84af-bc0da90e5843' },
+    quick: [
+      { label: 'טורבינות וזוויתנים', href: '/catalog?category=handpieces' },
+      { label: 'מקדחים', href: '/catalog?category=drills' },
+      { label: 'יחידות טיפול', href: '/catalog?category=clinic' },
+      { label: 'תיקונים ושירות', href: '/repairs' },
+    ],
+  },
+  medical: {
+    eyebrow: 'DES · יבואן ומפיץ מורשה מאז 1998',
+    title: 'ציוד כירורגי ורפואי, עם שירות מקומי',
+    text: 'מנועים כירורגיים, מערכות שאיבה ואלקטרוכירורגיה, עם מעבדת שירות משלנו בבת ים.',
+    placeholder: 'חיפוש מוצר, דגם או מק״ט',
+    img: { src: '/real/nouvag-vacuson-60.webp', alt: 'מערכת השאיבה NOUVAG Vacuson 60 LP', zoom: 1.3 },
+    caption: { label: 'NOUVAG Vacuson 60 LP', sub: 'מערכת שאיבה כירורגית', href: '/catalog/240257ad-fab8-462d-8560-ed23aaafe0f8' },
+    quick: [
+      { label: 'אלקטרוכירורגיה', href: '/catalog?category=med-electro' },
+      { label: 'שאיבה והזרקה', href: '/catalog?category=med-suction' },
+      { label: 'מנועים כירורגיים', href: '/catalog?category=med-motors' },
+      { label: 'תיקונים ושירות', href: '/repairs' },
+    ],
+  },
+};
+
+const TRUST = [
+  { icon: BadgeCheck, title: 'יבואן ומפיץ מורשה', text: 'פעילים מאז 1998' },
+  { icon: ShieldCheck, title: 'ISO 9001 ורישום אמ״ר', text: 'משרד הבריאות' },
+  { icon: Wrench, title: 'מעבדת שירות בבת ים', text: 'תיקון, כיול ואחריות' },
+  { icon: Truck, title: 'משלוח חינם', text: 'בהזמנה מעל ₪500' },
+];
+
+function Hero({ side }: { side: Side }) {
+  const h = HERO[side];
   return (
-    <span className={`relative block bg-white ${className}`}>
-      <Image src={p.image_url!} alt="" fill sizes={sizes} className="object-contain p-1.5" />
-    </span>
+    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eef5ff_0%,#ffffff_100%)]" aria-label="DES">
+      <div className="mx-auto max-w-[1320px] px-5 lg:px-8 pt-8 pb-10 lg:pt-16 lg:pb-20 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-center">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy shadow-[0_1px_2px_rgba(26,43,74,0.12)] ring-1 ring-[#dbe6f5]">
+            <span className="h-2 w-2 rounded-full bg-des-blue" aria-hidden />
+            {h.eyebrow}
+          </p>
+          <h1 className="mt-5 font-black text-navy tracking-[-0.02em] leading-[1.06] text-[clamp(2.1rem,4.6vw,3.75rem)] text-balance">{h.title}</h1>
+          <p className="mt-4 max-w-[33em] text-[17px] lg:text-[19px] leading-relaxed text-[#44536b]">{h.text}</p>
+
+          <form action="/catalog" role="search" className="mt-7 flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_10px_30px_-12px_rgba(26,43,74,0.35)] ring-1 ring-[#d5e0ef] max-w-[560px] focus-within:ring-2 focus-within:ring-des-blue">
+            <Search className="ms-2 h-5 w-5 flex-none text-[#7a889c]" aria-hidden />
+            <input
+              type="search"
+              name="q"
+              aria-label="חיפוש בקטלוג"
+              placeholder={h.placeholder}
+              className="min-w-0 flex-1 bg-transparent py-2.5 text-[16px] text-navy placeholder:text-[#8b97a8] outline-none"
+            />
+            <button type="submit" className="flex-none rounded-xl bg-des-blue px-5 sm:px-7 py-3 text-[15px] font-bold text-white hover:bg-[#1273d6] transition-colors">
+              חיפוש
+            </button>
+          </form>
+
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {h.quick.map((q) => (
+              <li key={q.href}>
+                <Link href={q.href} className="inline-flex min-h-[36px] items-center rounded-full border border-[#cfdcee] bg-white/70 px-3.5 text-[13.5px] font-medium text-navy hover:border-des-blue hover:text-[#1668c7] transition-colors">
+                  {q.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative min-w-0">
+          <div className="relative overflow-hidden rounded-[28px] bg-[#eff1f3] shadow-[0_30px_60px_-30px_rgba(26,43,74,0.45)] ring-1 ring-black/5 aspect-[4/3]">
+            <Image src={h.img.src} alt={h.img.alt} fill priority sizes="(max-width: 1023px) 100vw, 620px" className="object-cover" style={{ objectPosition: h.img.position ?? '50% 50%', transform: h.img.zoom ? `scale(${h.img.zoom})` : undefined }} />
+          </div>
+          <Link
+            href={h.caption.href}
+            className="group absolute bottom-4 right-4 flex items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg ring-1 ring-black/5 hover:bg-white"
+          >
+            <span>
+              <span className="block text-[15px] font-extrabold text-navy" dir="ltr">{h.caption.label}</span>
+              <span className="block text-[12.5px] text-[#5b6677]">{h.caption.sub}</span>
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white group-hover:bg-des-blue transition-colors">
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
-function CategoryCard({ label, href, items }: { label: string; href: string; items: Row[] }) {
+function SectionHead({ title, href, more }: { title: string; href?: string; more?: string }) {
   return (
-    <section className="bg-white rounded-lg p-4 sm:p-5 flex flex-col shadow-[0_1px_3px_rgba(15,27,45,0.12)]" aria-label={label}>
-      <h2 className="text-[19px] sm:text-[21px] font-extrabold text-[#0f1b2d] leading-tight mb-3">{label}</h2>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-3 flex-1 content-start">
-        {items.map((p) => (
-          <Link key={p.id} href={`/catalog/${p.id}`} className="group block min-w-0">
-            <Photo p={p} sizes="(max-width: 639px) 45vw, 170px" className="aspect-square rounded border border-[#eef0f3]" />
-            <span className="mt-1.5 block text-[12.5px] leading-snug text-[#33415a] line-clamp-2 group-hover:text-[#1668c7]">
-              {productTitle(p)}
-            </span>
-          </Link>
-        ))}
-      </div>
-      <Link href={href} className="mt-4 inline-flex min-h-[32px] items-center text-[14px] font-semibold text-[#1668c7] hover:underline">
-        לכל המוצרים בקטגוריה
-      </Link>
-    </section>
+    <div className="mb-5 flex items-end justify-between gap-4">
+      <h2 className="text-[24px] lg:text-[30px] font-black tracking-[-0.01em] text-navy">{title}</h2>
+      {href && (
+        <Link href={href} className="flex-none inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1668c7] hover:underline">
+          {more ?? 'לכל המוצרים'}
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+        </Link>
+      )}
+    </div>
   );
 }
 
 function ProductRow({ title, href, items }: { title: string; href: string; items: Row[] }) {
   if (items.length < 4) return null;
   return (
-    <section className="bg-white rounded-lg p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,27,45,0.12)]" aria-label={title}>
-      <div className="flex items-baseline justify-between gap-4 mb-3">
-        <h2 className="text-[19px] sm:text-[21px] font-extrabold text-[#0f1b2d]">{title}</h2>
-        <Link href={href} className="flex-none text-[14px] font-semibold text-[#1668c7] hover:underline">
-          לכל המוצרים
-        </Link>
-      </div>
-      <ul className="strip !gap-3 -mx-1 px-1 pb-1">
+    <section aria-label={title}>
+      <SectionHead title={title} href={href} />
+      <ul className="strip !gap-4 -mx-5 px-5 lg:mx-0 lg:px-0 pb-2">
         {items.map((p) => (
-          <li key={p.id} className="w-[150px] sm:w-[176px]">
-            <Link href={`/catalog/${p.id}`} className="group block">
-              <Photo p={p} sizes="176px" className="h-[150px] sm:h-[176px] rounded border border-[#eef0f3]" />
-              {p.manufacturer && (
-                <span className="mt-2 block text-[11.5px] font-bold text-[#5b6677]">
-                  {brandName(p.manufacturer)}
-                </span>
-              )}
-              <span className="mt-0.5 block text-[13.5px] leading-snug text-[#0f1b2d] line-clamp-2 group-hover:text-[#1668c7]">
-                {productTitle(p)}
+          <li key={p.id} className="w-[200px] sm:w-[224px]">
+            <Link href={`/catalog/${p.id}`} className="group flex h-full flex-col rounded-2xl border border-[#e3e8ef] bg-white p-3 transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(26,43,74,0.45)]">
+              <span className="relative block aspect-square overflow-hidden rounded-xl bg-white">
+                <Image src={p.image_url!} alt="" fill sizes="224px" className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]" />
               </span>
-              <span className="mt-1 block text-[13.5px] font-bold text-[#0f1b2d]">
-                {p.price != null && p.price > 0 ? formatPrice(p.price, p.currency ?? 'ILS') : <span className="font-medium text-[#5b6677]">מחיר לפי הצעה</span>}
+              {p.manufacturer && <span className="mt-3 block text-[12px] font-bold tracking-wide text-[#1668c7]">{brandName(p.manufacturer)}</span>}
+              <span className="mt-1 block text-[14.5px] font-semibold leading-snug text-navy line-clamp-2">{productTitle(p)}</span>
+              <span className="mt-auto pt-2 block text-[15px] font-extrabold text-navy">
+                {p.price != null && p.price > 0 ? formatPrice(p.price, p.currency ?? 'ILS') : <span className="text-[13.5px] font-medium text-[#5b6677]">מחיר לפי הצעה</span>}
               </span>
             </Link>
           </li>
@@ -128,23 +206,17 @@ function ProductRow({ title, href, items }: { title: string; href: string; items
   );
 }
 
-const TRUST = [
-  { icon: BadgeCheck, title: 'יבואן ומפיץ מורשה', text: 'פעילים מאז 1998' },
-  { icon: ShieldCheck, title: 'ISO 9001 ורישום אמ״ר', text: 'משרד הבריאות' },
-  { icon: Wrench, title: 'מעבדת שירות בבת ים', text: 'תיקון, כיול ואחריות' },
-  { icon: Truck, title: 'משלוח חינם', text: 'בהזמנה מעל ₪500' },
-];
-
 export default async function StoreHome({ side }: { side: Side }) {
   const products = await loadProducts(side);
   const byId = new Map(products.map((p) => [p.id, p]));
 
-  const cards = navCategoriesFor(side)
+  const tiles = navCategoriesFor(side)
     .map((c) => {
       const inCat = products.filter((p) => c.dbCategories.includes(p.category ?? ''));
-      return { slug: c.slug, label: c.label, items: pickFour(inCat) };
+      return { slug: c.slug, label: c.label, sample: pickFour(inCat)[0] };
     })
-    .filter((c) => c.items.length === 4)
+    .filter((c) => c.sample)
+    // a full last row: 8 tiles in four columns, 6 in three
     .slice(0, side === 'medical' ? 6 : 8);
 
   const featuredIds = side === 'medical' ? MEDICAL_FEATURED_PRODUCT_IDS : FEATURED_PRODUCT_IDS;
@@ -156,61 +228,51 @@ export default async function StoreHome({ side }: { side: Side }) {
     .filter((p, i, arr) => arr.findIndex((q) => q.image_url === p.image_url) === i)
     .slice(0, 14);
 
-  const brands = manufacturersFor(side)
-    .map((m) => ({ value: m.value, sample: products.find((p) => p.manufacturer === m.value) }))
-    .filter((b) => b.sample);
-
-  const firstRow = cards.slice(0, side === 'medical' ? 3 : 4);
-  const restRows = cards.slice(firstRow.length);
-  const gridCols = side === 'medical' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+  const brands = manufacturersFor(side).filter((m) => products.some((p) => p.manufacturer === m.value));
 
   return (
-    <div dir="rtl" className="bg-[#e6e9ed] pb-8">
-      <HomeBanner side={side} />
+    <div dir="rtl" className="bg-white">
+      <Hero side={side} />
 
-      <div className="mx-auto max-w-[1500px] px-3 sm:px-5 flex flex-col gap-4 sm:gap-5">
-        {/* first row of cards rises over the bottom of the banner on desktop */}
-        {firstRow.length > 0 && (
-          <div className={`relative z-10 mt-4 md:-mt-28 grid gap-4 sm:gap-5 ${gridCols}`}>
-            {firstRow.map((c) => (
-              <CategoryCard key={c.slug} label={c.label} href={`/catalog?category=${c.slug}`} items={c.items} />
+      {/* the manufacturers we represent — names only, each opens that manufacturer's products */}
+      <div className="border-y border-[#e6ebf2] bg-white">
+        <div className="mx-auto max-w-[1320px] px-5 lg:px-8 py-4 flex items-center gap-x-6 gap-y-2 flex-wrap">
+          <span className="text-[13px] font-semibold text-[#5b6677]">היצרנים שאנחנו מייצגים</span>
+          <ul className="flex flex-wrap items-center gap-x-7 gap-y-2">
+            {brands.map((b) => (
+              <li key={b.value}>
+                <Link href={`/catalog?manufacturer=${encodeURIComponent(b.value)}`} dir="ltr" className="text-[16px] lg:text-[18px] font-extrabold tracking-tight text-[#3a4a63] hover:text-des-blue transition-colors">
+                  {brandName(b.value)}
+                </Link>
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
+        </div>
+      </div>
 
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 bg-white rounded-lg px-4 py-4 sm:px-6 shadow-[0_1px_3px_rgba(15,27,45,0.12)]">
-          {TRUST.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-3 min-w-0">
-              <Icon className="h-7 w-7 flex-none text-[#1668c7]" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-[14px] font-bold text-[#0f1b2d] leading-tight">{title}</span>
-                <span className="block text-[12.5px] text-[#5b6677]">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <ProductRow title="מוצרים מובילים" href={`/catalog?category=${side}`} items={featured} />
-
-        {restRows.length > 0 && (
-          <div className={`grid gap-4 sm:gap-5 ${gridCols}`}>
-            {restRows.map((c) => (
-              <CategoryCard key={c.slug} label={c.label} href={`/catalog?category=${c.slug}`} items={c.items} />
-            ))}
-          </div>
-        )}
-
-        {brands.length > 1 && (
-          <section className="bg-white rounded-lg p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,27,45,0.12)]" aria-label="לפי יצרן">
-            <h2 className="text-[19px] sm:text-[21px] font-extrabold text-[#0f1b2d] mb-3">לפי יצרן</h2>
-            <ul className="strip !gap-3 -mx-1 px-1 pb-1">
-              {brands.map((b) => (
-                <li key={b.value} className="w-[150px] sm:w-[176px]">
-                  <Link href={`/catalog?manufacturer=${encodeURIComponent(b.value)}`} className="group block">
-                    <Photo p={b.sample!} sizes="176px" className="h-[120px] sm:h-[140px] rounded border border-[#eef0f3]" />
-                    <span className="mt-2 flex items-center gap-1.5 text-[15px] font-extrabold text-[#0f1b2d] group-hover:underline">
-                      <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: brandColor(b.value).accent }} aria-hidden />
-                      {brandName(b.value)}
+      <div className="mx-auto max-w-[1320px] px-5 lg:px-8 py-10 lg:py-16 flex flex-col gap-12 lg:gap-16">
+        {tiles.length > 0 && (
+          <section aria-label="קטגוריות">
+            <SectionHead title="קטגוריות" href={`/catalog?category=${side}`} more="לכל הקטלוג" />
+            <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${side === 'medical' ? 'md:grid-cols-3' : 'md:grid-cols-3 lg:grid-cols-4'}`}>
+              {tiles.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/catalog?category=${c.slug}`}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#f0f2f4] ring-1 ring-[#e6ebf2] transition-all hover:ring-des-blue hover:shadow-[0_18px_36px_-22px_rgba(26,43,74,0.5)]"
+                  >
+                    <span className="relative block aspect-[4/3]">
+                      <Image
+                        src={c.sample!.image_url!}
+                        alt=""
+                        fill
+                        sizes="(max-width: 767px) 46vw, 300px"
+                        className="object-contain p-5 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.05]"
+                      />
+                    </span>
+                    <span className="flex items-center justify-between gap-2 px-4 pb-4 pt-1">
+                      <span className="text-[15px] sm:text-[17px] font-extrabold leading-tight text-navy">{c.label}</span>
+                      <ArrowLeft className="h-4 w-4 flex-none text-[#8b97a8] transition-colors group-hover:text-des-blue" aria-hidden />
                     </span>
                   </Link>
                 </li>
@@ -218,6 +280,22 @@ export default async function StoreHome({ side }: { side: Side }) {
             </ul>
           </section>
         )}
+
+        <ProductRow title="מוצרים מובילים" href={`/catalog?category=${side}`} items={featured} />
+
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 rounded-3xl bg-navy px-6 py-7 lg:px-10 lg:py-8">
+          {TRUST.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-center gap-3.5 min-w-0">
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/10 text-[#8cc4ff]">
+                <Icon className="h-6 w-6" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-bold text-white leading-tight">{title}</span>
+                <span className="block text-[13px] text-white/70">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
         <ProductRow title="נוספו לאחרונה" href={`/catalog?category=${side}`} items={newest} />
       </div>
