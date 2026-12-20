@@ -56,7 +56,7 @@ export default function ContactForm({ product = null }: { product?: QuoteProduct
           onClick={() => setStatus('idle')}
           className="mt-5 text-sm text-green-700 underline hover:no-underline"
         >
-          שלח פנייה נוספת
+          שליחת פנייה נוספת
         </button>
       </div>
     );
@@ -69,7 +69,7 @@ export default function ContactForm({ product = null }: { product?: QuoteProduct
       className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4"
       noValidate
     >
-      <h2 className="text-xl font-bold text-[#1a2b4a] mb-2">שלח פנייה</h2>
+      <h2 className="text-xl font-bold text-[#1a2b4a] mb-2">שליחת פנייה</h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Name */}
@@ -92,7 +92,7 @@ export default function ContactForm({ product = null }: { product?: QuoteProduct
         {/* Company */}
         <div>
           <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-1">
-            חברה / קליניקה
+            מרפאה / מוסד
           </label>
           <input
             id="company"
@@ -187,7 +187,7 @@ export default function ContactForm({ product = null }: { product?: QuoteProduct
         ) : (
           <>
             <Send className="w-4 h-4" />
-            <span>שלח פנייה</span>
+            <span>שליחת פנייה</span>
           </>
         )}
       </button>

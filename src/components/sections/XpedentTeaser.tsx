@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { XPEDENT_PRODUCTS, XpedentMark } from './XpedentShowcase';
 
-/** Home-page teaser for the Xpedent line — links to /xpedent. */
+/** Home-page teaser for the XPEDENT line — links to /xpedent. */
 export default function XpedentTeaser() {
   return (
     <section dir="rtl" className="py-16" style={{ background: '#ffffff' }} aria-labelledby="xpedent-teaser">
@@ -13,7 +13,7 @@ export default function XpedentTeaser() {
               חדש ב־DES
             </p>
             <h2 id="xpedent-teaser" className="font-black" style={{ color: '#1a2b4a', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
-              Xpedent מגיעה ל־DES
+              XPEDENT מגיעה ל־DES
             </h2>
           </div>
           <XpedentMark className="hidden sm:inline-block w-28 flex-shrink-0" color="#1a2b4a" />
@@ -56,7 +56,7 @@ export default function XpedentTeaser() {
             className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
             style={{ background: '#1a2b4a' }}
           >
-            לכל מוצרי Xpedent
+            לכל מוצרי XPEDENT
             <ArrowLeft size={16} aria-hidden="true" />
           </Link>
         </div>

@@ -17,7 +17,7 @@ export default function CartView() {
         <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: '#eaf4ff' }}>
           <ShoppingCart className="w-7 h-7" style={{ color: '#1e90ff' }} />
         </div>
-        <h1 className="text-2xl font-bold mb-2" style={{ color: '#1a2b4a' }}>העגלה שלך ריקה</h1>
+        <h1 className="text-2xl font-bold mb-2" style={{ color: '#1a2b4a' }}>העגלה ריקה</h1>
         <p className="text-gray-500 mb-6">הוסיפו מוצרים מהקטלוג כדי להתחיל הזמנה.</p>
         <Link
           href="/catalog"

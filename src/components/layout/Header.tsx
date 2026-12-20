@@ -45,7 +45,7 @@ export default function Header() {
       }}
     >
       {/* Main header row */}
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 relative flex items-center gap-1 max-[359px]:gap-0 sm:gap-4 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 h-14 lg:h-16 relative flex items-center gap-1 max-[359px]:gap-0 sm:gap-4 overflow-hidden">
 
         {/* Mobile menu toggle */}
         <button
@@ -69,7 +69,7 @@ export default function Header() {
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
-              placeholder="חיפוש מוצרים..."
+              placeholder="חיפוש מוצר, דגם או מק״ט"
               dir="rtl"
               className="w-full rounded-lg py-2 pr-4 pl-9 text-sm transition-all duration-200"
               style={{
@@ -98,7 +98,7 @@ export default function Header() {
             <img
               src="/des_logo.png"
               alt="DES"
-              className="block h-[52px] max-[359px]:h-10 w-auto max-w-none object-contain"
+              className="block h-11 lg:h-[52px] max-[359px]:h-10 w-auto max-w-none object-contain"
             />
           </HomeLink>
         </div>
@@ -192,6 +192,24 @@ export default function Header() {
         </div>
       </div>
 
+      {/* Phones & tablets: the side switch and the search stay on screen, under the logo row */}
+      <div className="lg:hidden flex items-center gap-2 px-3 pb-2.5" data-testid="mobile-subbar">
+        <SideSwitch onNavigate={() => setMenuOpen(false)} />
+        <form action="/catalog" method="get" className="relative flex-1 min-w-0">
+          <input
+            type="search"
+            name="q"
+            placeholder="חיפוש בקטלוג"
+            aria-label="חיפוש בקטלוג"
+            dir="rtl"
+            className="w-full rounded-full py-2 pr-4 pl-10 text-sm bg-[#f3f6f9] border border-[#dfe5ee] text-[#10203a] focus:outline-none focus:border-[#1e90ff] focus:bg-white"
+          />
+          <button type="submit" aria-label="חיפוש" className="absolute left-1 top-1/2 -translate-y-1/2 p-2 text-[#5b6677]">
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+
       {/* Category nav bar */}
       <nav
         className="hidden lg:block"
@@ -271,29 +289,6 @@ export default function Header() {
           className="lg:hidden"
           style={{ background: '#fff', borderTop: '1px solid #e8ecf0' }}
         >
-          {/* Mobile search */}
-          <div className="px-4 py-3" style={{ borderBottom: '1px solid #e8ecf0' }}>
-            <form action="/catalog" method="get" className="relative">
-              <input
-                type="search"
-                name="q"
-                placeholder="חיפוש מוצרים..."
-                dir="rtl"
-                className="w-full rounded-lg py-2 pr-4 pl-9 text-sm"
-                style={{
-                  background: '#f8f9fb',
-                  border: '1px solid #e8ecf0',
-                  color: '#1a2b4a',
-                  outline: 'none',
-                }}
-              />
-              <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#9ba3af' }} />
-            </form>
-          </div>
-          <div className="px-4 py-3 flex items-center justify-between gap-3" style={{ borderBottom: '1px solid #e8ecf0' }}>
-            <span className="text-sm font-semibold" style={{ color: '#4a5568' }}>תחום</span>
-            <SideSwitch onNavigate={() => setMenuOpen(false)} />
-          </div>
           <ul className="py-1">
             {CATALOG_ENTRY_LINKS.map((l) => (
               <li key={l.href} data-side-only={l.only} data-nav={l.nav}>

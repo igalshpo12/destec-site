@@ -21,13 +21,13 @@ const PANELS = [
   {
     pill: 'Switzerland',
     pillBg: '#c0392b',
-    heading: 'Nouvag',
-    subtitle: 'מנועי כירורגיה',
-    description: 'מנועי Nouvag השוויצריים מביאים דיוק מרבי לכירורגיה ולהשתלות',
+    heading: 'NOUVAG',
+    subtitle: 'מנועים כירורגיים',
+    description: 'מנועים כירורגיים שוויצריים של NOUVAG, לכירורגיה ולהשתלות',
     spec: 'Bone surgery · שליטה דיגיטלית',
-    cta: 'מנועי Nouvag',
+    cta: 'מנועי NOUVAG',
     href: '/catalog?manufacturer=NOUVAG',
-    hero: { src: '/products/cutouts/tcm-3000bl.webp', alt: 'Nouvag TCM 3000 BL', caption: 'TCM 3000 BL' },
+    hero: { src: '/products/cutouts/tcm-3000bl.webp', alt: 'NOUVAG TCM 3000 BL', caption: 'TCM 3000 BL' },
     more: [
       { src: '/products/cutouts/vacuson-60.webp', label: 'Vacuson 60 LP', q: 'Vacuson' },
       { src: '/products/cutouts/microsaws.webp', label: 'MicroSaws', q: 'MicroSaws' },
@@ -62,7 +62,7 @@ export default function FeaturedSystems() {
 
       {/* Two-panel grid */}
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="strip-mobile grid grid-cols-1 lg:grid-cols-2 gap-6">
           {PANELS.map((panel) => (
             <div
               key={panel.heading}

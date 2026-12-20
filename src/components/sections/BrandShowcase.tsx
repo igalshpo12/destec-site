@@ -22,7 +22,7 @@ const BRANDS: Brand[] = [
   { name: 'Jinme', kicker: 'Handpieces', sub: 'טורבינות, זוויתנים, מנועים', href: '/catalog?manufacturer=JINME',
     // jinme-15-dark.jpg with its backdrop and floor reflection removed (scripts/studio-cutout-jinme.mjs)
     img: '/studio/jinme-15-cutout.webp', w: 303, h: 1075, box: WHOLE, cutout: true },
-  { name: 'Nouvag', kicker: 'Surgery', sub: 'מנועים כירורגיים, שאיבה, ליפו', href: '/catalog?manufacturer=NOUVAG',
+  { name: 'NOUVAG', kicker: 'Surgery', sub: 'מנועים כירורגיים, שאיבה, ליפו', href: '/catalog?manufacturer=NOUVAG',
     img: '/studio/vacuson-dark.webp', w: 3200, h: 1792, box: { x: 0.185, y: 0.06, w: 0.385, h: 0.86 } },
   { name: 'LED SpA', kicker: 'Electrosurgery', sub: 'יחידות Surtron', href: '/catalog?manufacturer=SPA%20LED',
     img: '/studio/surtron-dark.webp', w: 3200, h: 1792, box: { x: 0.04, y: 0.285, w: 0.68, h: 0.44 } },
@@ -65,7 +65,7 @@ export default function BrandShowcase() {
             <div className={kicker}>יבואן ומפיץ מורשה · משרד הבריאות</div>
             <h2 className={h2}>היצרנים שאנחנו מייצגים.</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div className="strip-mobile grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
             {BRANDS.map((b) => (
               <Link key={b.name} href={b.href} className={s.card} aria-label={`${b.name} – ${b.sub}`}>
                 <div className={s.art}>
@@ -107,11 +107,11 @@ export default function BrandShowcase() {
           <h2 className="font-black text-[clamp(28px,4.2vw,54px)] leading-[1.05] tracking-[-0.02em] text-balance">
             כל ידית שיוצאת מכאן נבדקה בלחץ, בסל״ד וברעש.
           </h2>
-          <p className="text-lg text-[#c3cce0] max-w-[40em]">Jinme, MK‑dent ו‑Nouvag. תיקון, כיול וחלקים מקוריים, בישראל.</p>
+          <p className="text-lg text-[#c3cce0] max-w-[40em]">Jinme, MK-dent ו‑NOUVAG. תיקון, כיול וחלקים מקוריים, בישראל.</p>
         </div>
         <Image
           src="/studio/family.jpg"
-          alt="ידיות של Jinme, MK-dent ו-Nouvag"
+          alt="ידיות של Jinme, MK-dent ו-NOUVAG"
           width={2400}
           height={1018}
           sizes="100vw"

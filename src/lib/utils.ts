@@ -171,7 +171,7 @@ export const CATALOG_LIVE = true;
 export const HIDDEN_CATEGORIES = ['מאמרים | DES'];
 
 export const SUPPLIERS = [
-  'NSK', 'W&H', 'KaVo', 'MK-dent', 'Nouvag', 'Bien-Air', 'Anthogyr', 'Dentsply Sirona', 'JINME', 'MDT', 'CHIRMED',
+  'NSK', 'W&H', 'KaVo', 'MK-dent', 'NOUVAG', 'Bien-Air', 'Anthogyr', 'Dentsply Sirona', 'JINME', 'MDT', 'CHIRMED',
 ];
 
 // Manufacturers as they actually appear in catalog_products.manufacturer —
@@ -180,7 +180,7 @@ export const CATALOG_MANUFACTURERS: { value: string; label: string }[] = [
   { value: 'AJAX', label: 'AJAX Dental' },
   { value: 'MDT', label: 'MDT' },
   { value: 'JINME', label: 'Jinme' },
-  { value: 'NOUVAG', label: 'Nouvag' },
+  { value: 'NOUVAG', label: 'NOUVAG' },
   { value: 'MK-DENT', label: 'MK-dent' },
   { value: 'SPA LED', label: 'SPA LED' },
   { value: 'ANTOGYR', label: 'Anthogyr' },

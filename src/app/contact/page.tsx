@@ -3,7 +3,7 @@ import ContactForm from '@/components/ui/ContactForm';
 import { Phone, Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'צור קשר',
+  title: 'צרו קשר',
   description: 'צרו קשר עם DES — שירותי ציוד רפואי ודנטלי. טלפון 03-5081868, מסריק 23 בת ים.',
 };
 
@@ -25,7 +25,7 @@ const INFO = [
   {
     icon: MessageCircle,
     label: 'WhatsApp',
-    value: 'שלח הודעה',
+    value: 'שלחו הודעה',
     href: 'https://wa.me/972548818681',
     target: '_blank',
   },
@@ -51,9 +51,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <div dir="rtl" className="max-w-6xl mx-auto px-4 py-12">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#1a2b4a] mb-2">צור קשר</h1>
+        <h1 className="text-3xl font-bold text-[#1a2b4a] mb-2">צרו קשר</h1>
         <p className="text-gray-500">
-          נשמח לענות על כל שאלה — מוצרים, מחירים, תיקונים, ואיסוף ציוד
+          נשמח לענות על כל שאלה: מוצרים, מחירים, תיקונים ואיסוף ציוד
         </p>
       </div>
 

@@ -114,7 +114,7 @@ export default function TrainingSection() {
                 letterSpacing: '-0.01em',
               }}
             >
-              הדרכות תחזוקת ציוד — זה עלינו
+              הדרכת תחזוקה שנתית — עלינו
             </h2>
 
             {/* Sub-headline */}
@@ -130,7 +130,7 @@ export default function TrainingSection() {
               className="leading-relaxed mb-8"
               style={{ color: 'rgba(255,255,255,0.65)', fontSize: '1rem', maxWidth: '440px' }}
             >
-              כחלק מהמעטפת שלנו, לקוחות DES מקבלים הדרכת תחזוקת ציוד חינמית אחת לשנה.
+              לקוחות DES מקבלים פעם בשנה הדרכת תחזוקה ללא תשלום.
               הרופאים והצוותים לומדים כיצד לתחזק את הציוד ולמנוע תקלות עתידיות —
               ידע שנצבר לאורך שנים, שמועבר לכם במספר שעות.
             </p>
@@ -138,7 +138,7 @@ export default function TrainingSection() {
             {/* Feature bullets */}
             <ul className="space-y-3 mb-10">
               {[
-                'הדרכה חינמית אחת לשנה ללקוחות DES',
+                'הדרכה שנתית ללא תשלום ללקוחות DES',
                 'הדרכות בהתאמה אישית לכל מכשיר',
                 'תיעוד ואישורי השתתפות',
                 'מרצה מוסמך עם ניסיון קליני',
@@ -165,7 +165,7 @@ export default function TrainingSection() {
                 className="inline-flex items-center gap-3 font-semibold px-8 py-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
                 style={{ background: '#1e90ff', color: '#ffffff' }}
               >
-                לפרטים ורישום
+                לפרטים ולהרשמה
                 <span style={{ transform: 'scaleX(-1)', display: 'inline-block' }}>→</span>
               </Link>
             </div>

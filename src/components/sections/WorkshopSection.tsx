@@ -157,7 +157,7 @@ export default function WorkshopSection() {
               className="font-semibold mb-8"
               style={{ color: 'rgba(255,255,255,0.6)', fontSize: '1.05rem' }}
             >
-              תיקון, כיול ואחריות על כל ציוד — 30 שנות מקצועיות
+              תיקון, כיול ואחריות לכל ציוד, מאז 1998
             </p>
 
             {/* Metric cards */}
@@ -170,7 +170,7 @@ export default function WorkshopSection() {
               <MetricCard
                 icon={<ShieldCheck className="w-4.5 h-4.5" style={{ color: '#5eb2ff' }} />}
                 metric="כל המותגים"
-                label="NSK · W&H · KaVo · Nouvag · Bien-Air ועוד"
+                label="NSK · W&H · KaVo · NOUVAG · Bien-Air ועוד"
               />
               <MetricCard
                 icon={<Clock className="w-4.5 h-4.5" style={{ color: '#5eb2ff' }} />}
@@ -223,7 +223,7 @@ export default function WorkshopSection() {
                 className="inline-flex items-center justify-center gap-3 font-semibold px-8 py-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
                 style={{ background: '#1e90ff', color: '#ffffff' }}
               >
-                צור קשר לשירות
+                לתיאום שירות
                 <span style={{ transform: 'scaleX(-1)', display: 'inline-block' }}>→</span>
               </Link>
               <a

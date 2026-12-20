@@ -11,7 +11,7 @@ const BRAND_COLORS: Record<string, { accent: string; letter: string }> = {
   'W&H':             { accent: '#1e3a6e', letter: 'W' },
   KaVo:              { accent: '#005baa', letter: 'K' },
   'MK-dent':         { accent: '#d35400', letter: 'M' },
-  Nouvag:            { accent: '#27ae60', letter: 'N' },
+  NOUVAG:            { accent: '#27ae60', letter: 'N' },
   'Bien-Air':        { accent: '#2c3e50', letter: 'B' },
   Anthogyr:          { accent: '#8e44ad', letter: 'A' },
   'Dentsply Sirona': { accent: '#00589b', letter: 'D' },
@@ -24,7 +24,7 @@ const SUPPLIER_IMAGES: Record<string, string> = {
   'W&H':             '/suppliers/wh/product.jpg',
   KaVo:              '/suppliers/kavo/product.jpg',
   'MK-dent':         '/suppliers/mk-dent/product.jpg',
-  Nouvag:            '/suppliers/nouvag/product.jpg',
+  NOUVAG:            '/suppliers/nouvag/product.jpg',
   'Bien-Air':        '/suppliers/bien-air/product.png',
   'Dentsply Sirona': '/suppliers/dentsply-sirona/product.png',
 };

@@ -9,6 +9,7 @@ import AccessibilityWidget from '@/components/a11y/AccessibilityWidget';
 import { CartProvider } from '@/lib/cart';
 import CartToast from '@/components/cart/CartToast';
 import SideSync from '@/components/layout/SideSync';
+import SideGate from '@/components/layout/SideGate';
 import { SIDE_INIT } from '@/lib/side';
 
 // Restore saved accessibility settings before paint (no flash of unstyled content)
@@ -36,9 +37,9 @@ export const metadata: Metadata = {
     template: '%s | DES destec.co.il',
   },
   description:
-    'DES — יבואן מורשה ומפיץ רשמי של ציוד דנטלי ורפואי מהמובילים בישראל. NSK, W&H, KaVo, Nouvag, Bien-Air, MK-dent, Anthogyr, Dentsply Sirona, JINME. ISO 9001 · רישיון אמ"ר.',
+    'DES — יבואן מורשה ומפיץ רשמי של ציוד דנטלי ורפואי מהמובילים בישראל. NSK, W&H, KaVo, NOUVAG, Bien-Air, MK-dent, Anthogyr, Dentsply Sirona, Jinme. ISO 9001 · רישיון אמ"ר.',
   keywords:
-    'ציוד דנטלי, ציוד רפואי, NSK, W&H, KaVo, MK-dent, Nouvag, Bien-Air, Anthogyr, Dentsply Sirona, JINME, טורבינה, ידית, זוויתנים, אוטוקלב, DES, destec',
+    'ציוד דנטלי, ציוד רפואי, NSK, W&H, KaVo, MK-dent, NOUVAG, Bien-Air, Anthogyr, Dentsply Sirona, Jinme, טורבינה, ידית, זוויתנים, אוטוקלב, DES, destec',
   authors: [{ name: 'DES שירותי ציוד רפואי ודנטלי' }],
   openGraph: {
     title: 'DES — שירותי ציוד רפואי ודנטלי',
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <CartToast />
         </CartProvider>
+        <SideGate />
         <AccessibilityWidget />
         <SiteAnalytics />
       </body>
