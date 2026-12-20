@@ -232,8 +232,11 @@ html[data-side] [data-side-only='none'] { display: none !important; }
 html:not([data-side='medical']) [data-nav='medical'],
 html[data-side='medical'] [data-nav='dental'] { display: none !important; }
 /* The side switch: highlight the side you are on. */
+/* each side has its own colour: blue for dental, teal for medical */
+html { --side: #1877e6; }
+html[data-side='medical'] { --side: #0b7f74; }
 html[data-side='dental'] [data-side-link='dental'],
-html[data-side='medical'] [data-side-link='medical'] { background: #1a2b4a; color: #fff; }
+html[data-side='medical'] [data-side-link='medical'] { background: var(--side); color: #fff; }
 
 /* The gate: until a side is chosen it covers every page that needs one (SIDE_INIT / SideSync
    set html[data-gate='on']). Hidden by default, so it never blocks a visitor without JS. */

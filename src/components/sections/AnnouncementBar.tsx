@@ -11,7 +11,7 @@ export default function AnnouncementBar() {
       dir="rtl"
       className="relative flex items-center justify-center py-2 px-10 text-xs sm:text-sm"
       style={{
-        background: '#1e90ff',
+        background: 'var(--side, #1e90ff)',
         color: '#fff',
       }}
     >
