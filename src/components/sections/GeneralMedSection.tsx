@@ -6,13 +6,13 @@ const CARDS = [
   {
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+        <circle cx="12" cy="12" r="3" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
       </svg>
     ),
-    title: 'ציוד כירורגי',
-    body: 'מנועי ניתוח NOUVAG ו-NSK לפרוצדורות מדויקות — הספק גבוה, רעש מינימלי, אמינות קלינית.',
-    tag: 'NOUVAG · NSK',
-    // same product photo the "מערכות מובחרות" section uses for NOUVAG surgical motors
+    title: 'מנועים כירורגיים',
+    body: 'מערכות השליטה והמנועים של NOUVAG: TCM\u00a03000\u00a0BL ו-HighSurg\u00a030.',
+    tag: 'NOUVAG',
+    href: '/catalog?category=med-motors',
     photo: { src: '/products/cutouts/tcm-3000bl.webp', w: 1585, h: 348, name: 'NOUVAG TCM 3000 BL' },
   },
   {
@@ -22,23 +22,22 @@ const CARDS = [
       </svg>
     ),
     title: 'אלקטרוכירורגיה',
-    body: 'מכשירי SURTRON לרקמות רכות — ביפולרי ומונופולרי, בקרה דיגיטלית, בטיחות מרבית.',
-    tag: 'SURTRON',
-    photo: { src: '/products/cutouts/surtron-300hp.webp', w: 589, h: 202, name: 'LED Surtron 300 HP' },
+    body: 'יחידות Surtron של LED\u00a0SpA לחיתוך ולקרישה, מונופולריות וביפולריות.',
+    tag: 'LED SpA',
+    href: '/catalog?category=med-electro',
+    photo: { src: '/products/cutouts/surtron-400hp.webp', w: 589, h: 202, name: 'LED Surtron 400 HP' },
   },
   {
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14" />
-        <path d="M15.54 8.46a5 5 0 010 7.07M8.46 8.46a5 5 0 000 7.07" />
+        <path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z" />
       </svg>
     ),
-    title: 'ציוד אורטופדי',
-    body: 'מקדחים ומנועים לכירורגיה אורטופדית — מומנט גבוה, שליטה מדויקת, הסמכות CE.',
-    tag: 'NSK · NOUVAG',
-    // no bundled photo of an orthopedic drill or motor — stays icon-only until one is supplied
-    photo: null,
+    title: 'שאיבה והזרקה',
+    body: 'מערכות Vacuson ו-LipoSurg של NOUVAG, עם עגלות ומכשירי הזרקה.',
+    tag: 'NOUVAG',
+    href: '/catalog?category=med-suction',
+    photo: { src: '/products/cutouts/lipocart.webp', w: 240, h: 254, name: 'NOUVAG LipoCart' },
   },
 ];
 
@@ -106,16 +105,16 @@ export default function GeneralMedSection() {
               lineHeight: 1.65,
             }}
           >
-            ציוד כירורגי ורפואי מהמותגים המובילים — כולל NOUVAG, NSK ו-SURTRON,
-            מוסמך CE ובתוקף רישיון אמ&quot;ר ממשרד הבריאות.
+            ציוד כירורגי ורפואי של NOUVAG ושל LED&nbsp;SpA, ברישום אמ״ר של משרד הבריאות.
           </p>
         </div>
 
         {/* Three feature cards */}
         <div className="strip-mobile grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
           {CARDS.map((card) => (
-            <div
+            <Link
               key={card.title}
+              href={card.href}
               className="group relative flex flex-col gap-4 p-7 rounded-2xl transition-all duration-300"
               style={{
                 background: 'rgba(255,255,255,0.04)',
@@ -189,7 +188,7 @@ export default function GeneralMedSection() {
                   {card.body}
                 </p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -200,7 +199,7 @@ export default function GeneralMedSection() {
             className="inline-flex items-center gap-3 font-semibold px-8 py-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
             style={{ background: '#1e90ff', color: '#ffffff' }}
           >
-            לציוד רפואי
+            לכל הציוד הרפואי
             <span style={{ transform: 'scaleX(-1)', display: 'inline-block' }}>→</span>
           </Link>
 
@@ -209,7 +208,7 @@ export default function GeneralMedSection() {
             className="text-sm"
             style={{ color: 'rgba(255,255,255,0.40)', letterSpacing: '0.03em' }}
           >
-            משלוח לכל בתי החולים בישראל &middot; שירות ואחריות מובטחים
+            שירות ומעבדה בבת ים &middot; מאז 1998
           </span>
         </div>
       </div>
