@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import StudioHero from '@/components/sections/StudioHero';
-import TrustBar from '@/components/sections/TrustBar';
-import ProductTabs from '@/components/sections/ProductTabs';
-import GeneralMedSection from '@/components/sections/GeneralMedSection';
+import StoreHome from '@/components/home/StoreHome';
 import WorkshopSection from '@/components/sections/WorkshopSection';
 import AboutSection from '@/components/sections/AboutSection';
 import ClientLogosStrip from '@/components/sections/ClientLogosStrip';
-import { CATALOG_LIVE } from '@/lib/utils';
+
+// catalogue-driven: rebuilt in the background at most every 10 minutes
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: 'ציוד רפואי',
@@ -17,10 +16,7 @@ export const metadata: Metadata = {
 export default function MedicalHomePage() {
   return (
     <>
-      <StudioHero side="medical" />
-      <TrustBar />
-      <GeneralMedSection />
-      {CATALOG_LIVE && <ProductTabs side="medical" />}
+      <StoreHome side="medical" />
       <WorkshopSection />
       <AboutSection />
       <ClientLogosStrip />
