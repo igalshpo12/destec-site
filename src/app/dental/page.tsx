@@ -4,7 +4,6 @@ import TrustBar from '@/components/sections/TrustBar';
 import ProductTabs from '@/components/sections/ProductTabs';
 import BrandShowcase from '@/components/sections/BrandShowcase';
 import XpedentTeaser from '@/components/sections/XpedentTeaser';
-import FeaturedSystems from '@/components/sections/FeaturedSystems';
 import TrainingSection from '@/components/sections/TrainingSection';
 import WorkshopSection from '@/components/sections/WorkshopSection';
 import AboutSection from '@/components/sections/AboutSection';
@@ -26,7 +25,6 @@ export default function DentalHomePage() {
       {/* DB-driven product grid — only shown once the catalog is live */}
       {CATALOG_LIVE && <ProductTabs side="dental" />}
       <BrandShowcase />
-      <FeaturedSystems />
       <TrainingSection />
       <WorkshopSection />
       <AboutSection />

@@ -100,18 +100,6 @@ export default function BrandShowcase() {
           </div>
         </div>
       </section>
-
-      {/* family band */}
-      <section className="relative bg-[#05080f] overflow-hidden">
-        <div className="relative z-10 flex flex-col items-start text-right md:items-center md:text-center gap-3.5 px-5 py-[clamp(56px,8vw,110px)]">
-          <div className="text-[12.5px] font-medium tracking-[0.2em] uppercase text-[#b7c3dd]">ידיות מכל היצרנים · מעבדה אחת</div>
-          <h2 className="font-black text-[clamp(28px,4.2vw,54px)] leading-[1.05] tracking-[-0.02em] text-balance">
-            כל ידית שיוצאת מכאן נבדקה בלחץ, בסל״ד וברעש.
-          </h2>
-          <p className="text-lg text-[#c3cce0] max-w-[40em]">Jinme, MK-dent ו‑NOUVAG. תיקון, כיול וחלקים מקוריים, בישראל.</p>
-        </div>
-      </section>
-
     </div>
   );
 }

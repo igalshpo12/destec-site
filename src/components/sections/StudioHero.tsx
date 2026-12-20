@@ -25,6 +25,8 @@ type Slide = {
   secondary: { href: string; label: string };
   waText: string;
   shrink?: boolean;
+  /** photo on a white background: show it whole on a white plate instead of cropping to fill */
+  whole?: boolean;
 };
 
 const ALL_SLIDES: Slide[] = [
@@ -35,13 +37,27 @@ const ALL_SLIDES: Slide[] = [
     video: '/videos/repair-explainer.mp4',
     poster: '/videos/repair-explainer-poster.jpg',
     alt: 'מעבדת השירות של DES',
-    kicker: 'שירות ומעבדה · ישראל',
+    kicker: 'מעבדת השירות של DES',
     title: ['תיקון במעבדה שלנו', 'בבת ים.'],
     lede: 'טכנאים מוסמכים, הצעת מחיר לפני כל תיקון ודוח בדיקה לכל ידית. איסוף מהמרפאה והחזרה תוך ימים.',
     primary: { href: '/repairs#form', label: 'פתיחת קריאת שירות' },
     search: { href: '/catalog', label: 'חיפוש ציוד' },
-    secondary: { href: '/catalog?manufacturer=JINME', label: 'לכל מוצרי Jinme' },
+    secondary: { href: '/repairs', label: 'כך עובד התיקון' },
     waText: 'שלום, אשמח לתאם איסוף ציוד לתיקון',
+  },
+  {
+    key: 'aj25',
+    sides: ['dental'],
+    tab: 'AJAX AJ25',
+    img: '/real/ajax-aj25.webp',
+    alt: 'יחידת טיפול דנטלית AJAX AJ25',
+    kicker: 'AJAX · יחידות טיפול',
+    title: ['AJAX AJ25.', 'חיטוי קווי מים בלחיצת כפתור.'],
+    lede: 'מסך מגע 7 אינץ׳ עם זיכרון מצבים לכל רופא, מערכת חיטוי L3 אוטומטית וכיסא לעומס של 180 ק״ג.',
+    primary: { href: '/catalog/a8d32c03-6f00-4e7d-84af-bc0da90e5843', label: 'לעמוד המוצר' },
+    secondary: { href: '/catalog?manufacturer=AJAX', label: 'לכל יחידות AJAX' },
+    waText: 'שלום, אשמח לפרטים על יחידת הטיפול AJAX AJ25',
+    whole: true,
   },
   {
     key: 'nouvag',
@@ -58,7 +74,7 @@ const ALL_SLIDES: Slide[] = [
   },
   {
     key: 'surtron',
-    sides: ['dental', 'medical'],
+    sides: ['medical'],
     tab: 'LED SpA',
     img: '/real/led-surtron-300hp.webp',
     alt: 'LED Surtron 300 HP',
@@ -100,7 +116,7 @@ export default function StudioHero({ side }: { side?: Side }) {
           className={`${s.slide} ${k === i ? s.on : ''} ${sl.video ? s.video : s.photo}`}
           aria-hidden={k !== i}
         >
-          <div className={`${s.pic} absolute inset-0 max-[860px]:relative`}>
+          <div className={`${s.pic} absolute inset-0 max-[860px]:relative`} style={sl.whole ? { background: '#fff' } : undefined}>
             {sl.video ? (
               <video
                 src={sl.video}
@@ -122,6 +138,7 @@ export default function StudioHero({ side }: { side?: Side }) {
                   priority={k === 0}
                   quality={90}
                   sizes="100vw"
+                  style={sl.whole ? { objectFit: 'contain', padding: '3%' } : undefined}
                 />
               </>
             )}
@@ -169,7 +186,7 @@ export default function StudioHero({ side }: { side?: Side }) {
         </div>
       ))}
 
-      <div className="absolute bottom-7 inset-x-0 z-10" role="tablist" aria-label="יצרנים">
+      <div className="absolute bottom-7 inset-x-0 z-10" role="tablist" aria-label="שקופיות">
         {/* desktop: bottom-left, clear of the video's own captions (bottom right) */}
         <div className="mx-auto max-w-[1280px] px-5 flex gap-2 flex-wrap min-[861px]:max-w-none min-[861px]:px-[clamp(20px,3vw,56px)] min-[861px]:justify-end">
           {SLIDES.map((sl, k) => (

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import StudioHero from '@/components/sections/StudioHero';
 import TrustBar from '@/components/sections/TrustBar';
 import ProductTabs from '@/components/sections/ProductTabs';
-import FeaturedSystems from '@/components/sections/FeaturedSystems';
 import GeneralMedSection from '@/components/sections/GeneralMedSection';
 import WorkshopSection from '@/components/sections/WorkshopSection';
 import AboutSection from '@/components/sections/AboutSection';
@@ -22,7 +21,6 @@ export default function MedicalHomePage() {
       <TrustBar />
       <GeneralMedSection />
       {CATALOG_LIVE && <ProductTabs side="medical" />}
-      <FeaturedSystems />
       <WorkshopSection />
       <AboutSection />
       <ClientLogosStrip />
