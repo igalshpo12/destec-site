@@ -267,7 +267,7 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            <li className="hidden xl:block mr-2 pr-2" style={{ borderRight: '1px solid #e8ecf0' }}>
+            <li className="hidden min-[1400px]:block mr-2 pr-2" style={{ borderRight: '1px solid #e8ecf0' }}>
               <Link
                 href="/repairs"
                 className="flex items-center gap-1.5 text-sm px-2.5 py-3 whitespace-nowrap transition-colors duration-150 relative group"
